@@ -13,6 +13,7 @@ def expect_state(tab, expression, timeout=24000):
     # Keep the host page's script restrictions intact during polling.
     limit=time.monotonic()+timeout/1000
     while time.monotonic()<limit:
+        assert not errors, errors
         if tab.evaluate(expression):
             return
         tab.wait_for_timeout(85)
@@ -33,6 +34,14 @@ def solo(browser):
     tab.locator('#back').tap()
     tab.locator('#start').tap()
     expect_state(tab, "pinList.length===3")
+    assert tab.evaluate("""() => {
+        const atlas=$('materials'),gl=$('field').getContext('webgl2');
+        return atlas.naturalHeight>=1024 && gl.getError()===gl.NO_ERROR && gl.drawingBufferWidth>0;
+    }""")
+    tab.keyboard.press('h')
+    assert tab.evaluate("$('hud').classList.contains('quiet')")
+    tab.keyboard.press('h')
+    assert tab.evaluate("!$('hud').classList.contains('quiet')")
     for w,h in [(320,568),(844,390),(1280,760),(393,852)]:
         tab.set_viewport_size({'width':w,'height':h})
         tab.wait_for_timeout(160)
@@ -79,6 +88,7 @@ def shared(browser):
             for tab in reversed(tabs):
                 tab.locator('#start').click()
             flint=tabs[2]
+            expect_state(flint, "pinList.length===3")
             flint.locator('[data-goal="2"]').click()
             expect_state(flint, 'Site(s,me)===2')
             flint.keyboard.down('e')

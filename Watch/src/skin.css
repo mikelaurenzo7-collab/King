@@ -112,3 +112,23 @@ dialog button.gilt,dialog button.secondary{width:100%;height:46px}
  #outcome button{display:inline-block;width:43%;margin-right:8px}
  #outcome h2,#outcome .line,#outcome p{margin:8px 0}
 }
+#lobby{--painting:url(data:image/jpeg;base64,@@rookfall.jpg@@);background:linear-gradient(90deg,#05090de6,#04090c9e 23%,transparent 56%),linear-gradient(0deg,#030709c9,transparent 32%),var(--painting) 56% center/cover no-repeat}
+#lobby h1{font-weight:700;color:#f1e5ce;text-shadow:0 3px 28px #000a}
+#premise{color:#e9dfcd;text-shadow:0 2px 9px #000}
+.gilt{background:linear-gradient(110deg,#dec697,#b69864);border-color:#efd8a3;color:#171309}
+#lobby .secondary{background:#090e11ac}
+@media(max-width:700px) and (orientation:portrait){
+ #lobby{background:linear-gradient(0deg,#05090efc 4%,#080c10de 24%,#060b0f66 49%,transparent 70%),var(--painting) 59% center/cover no-repeat}
+ #lobby #premise{font-size:22px;margin-bottom:18px}
+ #lobby h1{font-size:min(22vw,11vh)}
+}
+
+#hud.quiet{opacity:0}
+#hud.quiet button,#hud.quiet #stick{pointer-events:none}
+#hud #pins button{background:#0c1214b5;border-color:#c8ac7466;box-shadow:0 2px 9px #0306086b}
+#hud #pins button.hot{color:#ffde9b;border-color:#eacc8e;box-shadow:0 2px 14px #0c0906}
+#hud #routes button{background:#070d10c9;box-shadow:0 3px 14px #07080944}
+#hud #routes button.hot{background:#160f07de;color:#eac98e}
+#hud #routes button:hover{border-color:var(--gold)}
+#hud #mission{text-shadow:0 2px 8px #000,0 0 18px #0d1013}
+@media(min-width:1121px){#hud #keys{font-size:13px;max-width:22vw}}

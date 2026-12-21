@@ -34,6 +34,8 @@ public:
     virtual void Tick(float DeltaTime) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     static FVector Winch();
+protected:
+    UStaticMeshComponent* GateAnchor() const;
 private:
     bool bWaitingForClearance=false;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Portcullis;

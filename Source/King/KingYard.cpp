@@ -110,6 +110,7 @@ AKingYard::AKingYard()
     Sun->SetIntensity(3.8f);
     Sun->SetLightColor(FLinearColor(1.f,.86f,.63f));
 }
+UStaticMeshComponent* AKingYard::GateAnchor() const { return Portcullis.Get(); }
 void AKingYard::OnRep_Raised(){ Portcullis->SetRelativeLocation(FVector(0,0,bRaised?825:275)); }
 void AKingYard::SetOpen(bool bValue)
 {

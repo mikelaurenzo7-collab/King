@@ -25,6 +25,7 @@ class KING_API AKingWatchYard : public AKingYard
     GENERATED_BODY()
 public:
     AKingWatchYard();
+    virtual void BeginPlay() override;
     void ShowStandard(bool bVisible);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     UFUNCTION() void OnRep_Standard();
@@ -32,6 +33,7 @@ public:
 private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Standard;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Cloth;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ImportedStandard;
 };
 
 // Movement is derived from the authoritative centimetre coordinates on every
@@ -50,7 +52,9 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Pennant;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shield;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Cape;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Harness;
     int32 LastNight=0;
+    float Gait=0.f;
 };
 
 UCLASS()

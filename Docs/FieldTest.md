@@ -10,6 +10,8 @@ This is source for a UE 5.7 C++ experiment. The portable RealmRules.h and NightW
 2. Open King.uproject. The Entry map is empty before Play. KingWatchMode builds the court at runtime. Start in Standalone. A shared client test uses Play As Client with three New Editor Windows. A dedicated server build through KingServer.Target.cs needs a compatible engine source build. Test that separately.
 3. The native graybox is a separate program from the browser. It starts a new session at launch. There are no invitation links, portraits, offline browser saves or host migration in the editor. Standalone puts you in Flint with two automatic fighters.
 
+After checking the fallback yard, use the [Rookfall import guide](Art.md) to test the optional meshes. Compare the same player path with and without art. Check the crank side, gate clearance, camera obstruction and house colors.
+
 ## Nightwatch · default mode
 
 Try these checks with the C++ module loaded. They are test instructions awaiting execution.

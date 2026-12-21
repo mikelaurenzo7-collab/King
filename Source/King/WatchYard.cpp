@@ -2,6 +2,12 @@
 #include "NightWatch.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/PackageName.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -9,8 +15,52 @@
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
 
+// Optional art is resolved locally. Clients with different art still have the
+// same authoritative bounds, collision and state. No generated assets required.
+namespace WatchArt
+{
+    UStaticMesh* Find(const TCHAR* Id)
+    {
+        const FString Package=FString::Printf(TEXT("/Game/Nightwatch/%s"),Id);
+        if(!FPackageName::DoesPackageExist(Package)) return nullptr;
+        return LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".")+Id));
+    }
+    double Yaw()
+    {
+        float Degrees=0.f;
+        GConfig->GetFloat(TEXT("King.Art"),TEXT("Yaw"),Degrees,GGameIni);
+        return Degrees;
+    }
+    UStaticMeshComponent* Mount(AActor* Parent,USceneComponent* Anchor,UStaticMesh* Mesh,double Centimetres,FVector Local)
+    {
+        auto* Part=NewObject<UStaticMeshComponent>(Parent);
+        Part->SetupAttachment(Anchor);
+        Part->SetStaticMesh(Mesh);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetAbsolute(false,false,true);
+        Part->SetRelativeLocation(Local);
+        Part->SetRelativeRotation(FRotator(0.,Yaw(),0.));
+        const double Height=Mesh->GetBoundingBox().GetSize().Z;
+        Part->SetRelativeScale3D(FVector(Centimetres/FMath::Max(Height,.001)));
+        Part->RegisterComponent();
+        return Part;
+    }
+}
+
 AKingWatchYard::AKingWatchYard()
 {
+    auto* Sky=CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("RainSky"));
+    Sky->SetupAttachment(GetRootComponent());
+    auto* Fill=CreateDefaultSubobject<USkyLightComponent>(TEXT("Overcast"));
+    Fill->SetupAttachment(GetRootComponent());
+    Fill->SetMobility(EComponentMobility::Movable);
+    Fill->SetLightColor(FLinearColor(.62f,.78f,1.f));
+    Fill->SetIntensity(.67f);
+    auto* Mist=CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("RiverMist"));
+    Mist->SetupAttachment(GetRootComponent());
+    Mist->SetFogDensity(.039f);
+    Mist->SetStartDistance(600.f);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> BellShape(TEXT("/Engine/BasicShapes/Cone.Cone"));
     auto Piece=[this](FName Id,FVector At,FVector Size,UStaticMesh* Mesh)
@@ -42,6 +92,33 @@ AKingWatchYard::AKingWatchYard()
     Piece(TEXT("CrownStone"),FVector(-2180,0,5),FVector(305,305,10),Cube.Object);
     Piece(TEXT("Belfry"),FVector(-2320,0,594),FVector(154,816,56),Cube.Object);
 }
+void AKingWatchYard::BeginPlay()
+{
+    Super::BeginPlay();
+    if(GetNetMode()==NM_DedicatedServer) return;
+    if(auto* Sun=FindComponentByClass<UDirectionalLightComponent>())
+    {
+        Sun->SetLightColor(FLinearColor(.75f,.846f,1.f));
+        Sun->SetRelativeRotation(FRotator(-24.f,154.f,0.f));
+        Sun->SetIntensity(3.1f);
+    }
+    UStaticMesh* City=WatchArt::Find(TEXT("Rookfall"));
+    UStaticMesh* Grill=WatchArt::Find(TEXT("Portcullis"));
+    if(!City || !Grill) return;
+    TInlineComponentArray<UStaticMeshComponent*> Proxy;
+    GetComponents(Proxy);
+    for(auto* Part:Proxy)
+        if(Part!=Standard.Get() && Part!=Cloth.Get()) Part->SetVisibility(false);
+    WatchArt::Mount(this,GetRootComponent(),City,4491.,FVector::ZeroVector);
+    // The proxy is 5.5 times the base cube height. Keep the art's origin on
+    // the road while inheriting the proxy's upward movement, without its scale.
+    WatchArt::Mount(this,GateAnchor(),Grill,735.4,FVector(0.,0.,-50.));
+    if(UStaticMesh* Flag=WatchArt::Find(TEXT("Standard")))
+    {
+        ImportedStandard=WatchArt::Mount(this,GetRootComponent(),Flag,341.7,FVector(-790,0,0));
+        OnRep_Standard();
+    }
+}
 void AKingWatchYard::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -56,8 +133,9 @@ void AKingWatchYard::ShowStandard(bool bVisible)
 }
 void AKingWatchYard::OnRep_Standard()
 {
-    Standard->SetVisibility(bAtStand);
-    Cloth->SetVisibility(bAtStand);
+    Standard->SetVisibility(bAtStand && !ImportedStandard);
+    Cloth->SetVisibility(bAtStand && !ImportedStandard);
+    if(ImportedStandard) ImportedStandard->SetVisibility(bAtStand);
 }
 
 AKingWatchKnight::AKingWatchKnight()
@@ -100,7 +178,8 @@ AKingWatchKnight::AKingWatchKnight()
     auto* Arm=CreateDefaultSubobject<USpringArmComponent>(TEXT("Boom"));
     Arm->SetupAttachment(GetRootComponent());
     Arm->SetRelativeLocation(FVector(0,0,158));
-    Arm->TargetArmLength=385.f;
+    Arm->TargetArmLength=245.f;
+    Arm->SocketOffset=FVector(0.,54.,24.);
     Arm->bUsePawnControlRotation=true;
     auto* Follow=CreateDefaultSubobject<UCameraComponent>(TEXT("View"));
     Follow->SetupAttachment(Arm,USpringArmComponent::SocketName);
@@ -122,6 +201,17 @@ void AKingWatchKnight::Tick(float DeltaSeconds)
     const FVector Delta=Target-GetActorLocation();
     const bool bNew=LastNight!=S[Night];
     FRotator Facing=GetActorRotation();
+    if(LastNight==0 && GetNetMode()!=NM_DedicatedServer)
+    {
+        const TCHAR* Assets[]={TEXT("AshKnight"),TEXT("ReedKnight"),TEXT("FlintKnight")};
+        if(UStaticMesh* Suit=WatchArt::Find(Assets[H]))
+        {
+            TInlineComponentArray<UStaticMeshComponent*> Proxy;
+            GetComponents(Proxy);
+            for(auto* Part:Proxy) Part->SetVisibility(false);
+            Harness=WatchArt::Mount(this,GetRootComponent(),Suit,188.2,FVector::ZeroVector);
+        }
+    }
     if(bNew)
     {
         LastNight=S[Night];
@@ -136,5 +226,13 @@ void AKingWatchKnight::Tick(float DeltaSeconds)
     const bool bBearing=S[Carrier]==H;
     Staff->SetVisibility(bBearing);
     Pennant->SetVisibility(bBearing);
-    Shield->SetRelativeLocation(FVector((bBearing?S[Parry]>0:S[Rest0+H]>58)?63:30,-38,102));
+    const bool bGuard=bBearing?S[Parry]>0:S[Rest0+H]>58;
+    Shield->SetRelativeLocation(FVector(bGuard?63:30,-38,102));
+    if(Harness)
+    {
+        const float Moving=FMath::Clamp(static_cast<float>(Delta.Size2D())/16.f,0.f,1.f);
+        Gait+=Moving*DeltaSeconds*13.f;
+        Harness->SetRelativeLocation(FVector(0.,0.,Moving*2.4f*FMath::Abs(FMath::Sin(Gait))));
+        Harness->SetRelativeRotation(FRotator(bGuard?-9.:-3.*Moving,WatchArt::Yaw(),Moving*2.*FMath::Cos(Gait)));
+    }
 }

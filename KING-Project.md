@@ -29,11 +29,13 @@ Start with an ordinary job that matters. A stranger can spot an ambush, earn a d
 - Public challenges protect meaningful opportunities to defend a capital. A breach creates a fight for the keep. No individual can erase everybody else's work with one click.
 - Treat all specific costs, names of places, test populations and timers as proposals until playtests earn them a place.
 
-## Current build 0.2
+## Current build 0.3
 
 Nightwatch puts the captain in a third-person courtyard. Ash gave Flint the keys. Reed is on the bridge. A bell changes the time to breach, the winch can buy a new ally and the standard gives Flint a claim to the hall. The encounter ends with a council. The crown appoints a captain. Houses buy land that pays them even after they lose Rookfall. Losing the court can leave you rich enough to buy its food supply.
 
-The WebGL build supports solo nights and a trusted host with separate screens, absent-house fighters and a saved campaign. The earlier war table isolates negotiations, private orders, estates and the decision to recall an army. These experiments have separate worlds and rules. The Unreal 5.7 C++ project includes a native graybox for each. Its shared portable rules have run here. Its Unreal modules still need an editor build and a multiplayer playtest.
+The 0.3 browser court uses a close shoulder camera, articulated armour, a working portcullis, falling rain and reflected firelight. The six static meshes in the [art kit](Docs/Art.md) take the same architecture and proportions into a 3D editor.
+
+The WebGL build supports solo nights and a trusted host with separate screens, absent-house fighters and a saved campaign. The earlier war table isolates negotiations, private orders, estates and the decision to recall an army. These experiments have separate worlds and rules. The Unreal 5.7 C++ project includes a native graybox for each. The optional art path loads local mesh imports. The shared portable rules have run here. Its Unreal modules still need an editor build and a multiplayer playtest.
 
 ## Next field work
 

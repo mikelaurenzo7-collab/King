@@ -1,6 +1,6 @@
 const $=k=>document.getElementById(k);
 const houses=['Ash','Reed','Flint'],online=document.documentElement.dataset.server==='yes';
-const cam={yaw:0,pitch:.158},keys=new Set(),joy=[0,0],sfx=score();
+const cam={yaw:0,pitch:.158,scale:1},keys=new Set(),joy=[0,0],sfx=score();
 const SAVE='king.watch.v2',title=h=>'House '+houses[h],plan=()=>1+Math.floor(Math.random()*3);
 let s=[],me=2,playing=false,court,follow=null,action=false,tap=false,drag=null;
 let t=0,dt=0,dtLeft=0,stamp=0,previous=null,pinList=[],labelsKey='',gone=0,localSave=true,network=null,live=false,observer=false;
@@ -35,7 +35,7 @@ function setSound(){
 }
 function say(v,duration=2.3){$('news').textContent=v;gone=t+duration}
 function openGuide(){
- clearControls();$('bookTitle').textContent=playing?(online?'Live · clock running':'Paused'):'Field guide';
+ clearControls();$('hud').classList.remove('quiet');$('bookTitle').textContent=playing?(online?'Live · clock running':'Paused'):'Field guide';
  $('back').textContent=playing?'Return to the watch':'Back';
  $('reset').hidden=online||s[Night]===1;
  $('reset').textContent='Start a new realm';$('book').showModal();
@@ -55,7 +55,7 @@ function enter(){
  sfx.start();setSound();playing=true;
  if($('council').open)$('council').close();
  if($('book').open)$('book').close();
- $('lobby').hidden=true;$('result').hidden=true;$('hud').hidden=false;
+ $('hud').classList.remove('quiet');$('lobby').hidden=true;$('result').hidden=true;$('hud').hidden=false;
  previous=null;clearControls();cam.yaw=me===s[Invader]?Math.PI:0;cam.pitch=.158;
  labelsKey='';dtLeft=0;$('news').textContent='';
  if(s[Stage]===2)finish();
@@ -180,6 +180,7 @@ function bind(){
  document.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&playing&&!$('book').open){e.preventDefault();openGuide();return}
   if(!playing||$('book').open)return;
+  if(e.code==='KeyH'&&!e.repeat){$('hud').classList.toggle('quiet');return}
   if(['KeyE','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
   if(e.code==='KeyF'){aim();return}
   if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3'){const v=goals()[Number(e.code[5])-1];if(v)pick(v[0]);return}
@@ -275,11 +276,11 @@ function hud(project){
   const [x,z]=goal(key),[u,v,d]=project(x*.01,key<0?2.86:key===1?3.32:key===2?2.47:key===3?3.54:2.55,z*.01);
   let top=Math.min(v,innerHeight*.7);
   if(!p&&key===3)top+=innerWidth>700?48:10;
-  const off=d<.38||u<51||u>innerWidth-51||top<Math.min(innerHeight*.23,118)||rects.some(([a,b])=>Math.abs(a-u)<99&&Math.abs(b-top)<45);
+  const off=d<.38||u<0||u>innerWidth||top<Math.min(innerHeight*.23,118)||rects.some(([a,b])=>Math.abs(a-u)<99&&Math.abs(b-top)<45);
   pin.hidden=off;
   pin.classList.toggle('hot',follow===key);btn.classList.toggle('hot',follow===key);
   if(!off){
-   rects.push([u,top]);pin.style.left=u+'px';pin.style.top=top+'px';
+   const pos=Math.max(52,Math.min(innerWidth-52,u));rects.push([pos,top]);pin.style.left=pos+'px';pin.style.top=top+'px';
    pin.firstElementChild.textContent=Math.round(Math.hypot(x-s[X0+me],z-s[Z0+me])/100)+'m';
   }
  }
@@ -323,9 +324,21 @@ function client(){
  }
  exchange();return {next:()=>send(true,null),offer:v=>send(false,v)};
 }
+// Change render resolution gradually under sustained load. Movement,
+// interaction timings and house authority always use the 20 Hz rules.
+let cost=.034,measured=0;
+function adapt(){
+ cost=.84*cost+.16*dt;
+ if(++measured<12)return;
+ measured=0;
+ if(cost>.095)cam.scale=Math.max(.52,cam.scale-.18);
+ else if(cost>.051)cam.scale=Math.max(.62,cam.scale-.095);
+ else if(cost<.029)cam.scale=Math.min(1,cam.scale+.065);
+}
 function frame(now){
  dt=stamp?Math.min(.24,(now-stamp)/1000):.016;stamp=now;
- if(!court||(!online&&$('book').open)){requestAnimationFrame(frame);return}
+ if(!court||!$('lobby').hidden||$('book').open||document.hidden){requestAnimationFrame(frame);return}
+ adapt();
  t+=dt;
  if(playing&&!online){
   dtLeft+=dt;while(dtLeft>=.05&&playing){
@@ -339,6 +352,7 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
+window.addEventListener('load',()=>{
 try{
  load();court=createCourt($('field'));bind();setSound();
  $('field').addEventListener('webglcontextlost',e=>{
@@ -349,6 +363,8 @@ try{
  $('field').addEventListener('webglcontextrestored',()=>{
   try{court=createCourt($('field'));stamp=performance.now();error('')}catch(ex){error(ex.message)}
  });
- if(online){$('start').disabled=true;network=client()}
+ if(online)network=client();
+ else $('start').disabled=false;
  requestAnimationFrame(frame);
 }catch(e){$('start').disabled=true;error(e.message);console.error(e)}
+});

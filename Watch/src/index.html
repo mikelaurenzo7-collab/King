@@ -8,13 +8,14 @@
 <style>/*skin.css*/</style>
 </head>
 <body>
+<img hidden id="materials" alt="" src="data:image/jpeg;base64,@@forge.jpg@@">
 <canvas aria-label="Rookfall gatehouse" id="field"></canvas>
 <main id="lobby">
  <div id="prologue">
   <div class="over">Rookfall <i></i> Nightwatch</div>
   <h1>KING</h1>
   <p id="premise">The king gave you the keys.<br>His enemy knows your price.</p>
-  <button id="start" class="gilt">Take the watch</button>
+  <button id="start" disabled class="gilt">Take the watch</button>
   <button id="about" class="secondary">How to play</button>
  </div>
  <div id="foot">Solo campaign <i></i> Saves on this device</div>
@@ -28,7 +29,7 @@
  <div id="guide"><span id="context"></span><div id="routes"></div></div>
  <div id="stick"><span></span></div>
  <button id="act"><span id="actkey">E</span><span id="verb"></span></button>
- <div id="keys">WASD <em>move</em> · Drag <em>look</em> · E <em>act</em></div>
+ <div id="keys">WASD <em>move</em> · Drag <em>look</em> · E <em>act</em> · H <em>hide HUD</em></div>
 </section>
 <section id="result" hidden><div id="outcome"></div></section>
 <dialog id="council">
@@ -44,7 +45,7 @@
 <dialog id="book">
  <div class="over" id="bookTitle">Field guide</div>
  <h2>Whose banner flies?</h2>
- <p><strong>Move</strong> with WASD, the touch stick, or tap an objective. Drag the view to look around. Tap a destination again to turn and follow.</p>
+ <p><strong>Move</strong> with WASD, the touch stick, or tap an objective. Drag the view to look around. Tap a destination again to turn and follow. H toggles the interface.</p>
  <p><strong>The captain decides.</strong> Hold E or the action button by the bell to warn the ruler. At the winch, sell entry to the challenger for four gold if they win. At the standard, take the city for yourself.</p>
  <p><strong>Take the keep.</strong> Shield strike a nearby rival to stun them and steal their banner. If an ally carries it, stop the defender. While carrying, tap just before a strike to parry it. Hold at the keep for 1.6 seconds to claim the crown.</p>
  <p><strong>At dawn</strong> the current ruler keeps the city if nobody plants the banner. The winning house earns two gold. A loyal captain earns one if the crown holds.</p>
@@ -57,6 +58,10 @@
 'use strict';
 /*core*/
 /*simulation.js*/
+/*weather.js*/
+/*armour.js*/
+/*rookfall.js*/
+/*geometry.js*/
 /*scene.js*/
 /*sound.js*/
 /*play.js*/

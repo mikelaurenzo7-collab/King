@@ -2,11 +2,13 @@
 
 *When you left, they called you King. When you came back, you had to knock.*
 
-![Rookfall, the river capital. Concept art for KING.](Table/media/capital.jpg)
+![The gate captain at Rookfall. Nightwatch title art.](Watch/media/rookfall.jpg)
 
-**0.2 · Nightwatch** is the first playable fight for Rookfall. You hold the keys. Sound the alarm, accept four gold for opening the gate, or steal the banner and crown your own house. Anyone who gets close enough can stop you.
+**0.3 · Nightwatch** puts you on the night shift at Rookfall. You hold the keys. Sound the alarm, accept four gold for opening the gate, or steal the banner and crown your own house. Anyone who gets close enough can stop you.
 
 KING is being designed as a persistent, player-built medieval world in Unreal Engine. This repository tests one city with three rival houses. No online service is running. The [project brief](KING-Project.md) describes the direction. Read the [illustrated worldbook](Docs/KING-Worldbook.pdf) for the valley, the houses and the original negotiation.
+
+The image above is the title artwork. In the playable court, look down at the cobbles as the portcullis rises. Its reflection moves through the puddles. Turn back toward the hall and the nearest fires pick out the edges of the captain’s shoulder plates. Press H to hide or restore the interface.
 
 ## Take the watch
 
@@ -76,7 +78,11 @@ The host saves after each accepted order. Stop with Ctrl+C. Restart from the sam
 
 ## Unreal source
 
-Open King.uproject with a compatible C++ development setup. The KingEditor target, game target and separate server target are included. KingWatchMode is the default. It builds a graybox on the engine Entry map from built-in primitives. KingMode runs the earlier sealed-order experiment. The browser and Unreal experiments have separate rendering, networking and saves. The two browser games also have independent campaigns. Only the portable rules have been compiled here. An editor build remains outstanding. See Docs/FieldTest.md for the editor walkthrough.
+Open King.uproject with a compatible C++ development setup. The KingEditor target, game target and separate server target are included. KingWatchMode is the default. It builds a courtyard on the engine Entry map from built-in shapes. After manual import, it can also load the optional Rookfall meshes. KingMode runs the earlier sealed-order experiment. The browser and Unreal experiments have separate rendering, networking and saves. The two browser games also have independent campaigns. Only the portable rules have been compiled here. An editor build remains outstanding. See Docs/FieldTest.md for the editor walkthrough.
+
+### Bring the courtyard into Unreal
+
+Run `python3 Tools/bake.py` with Playwright WebKit installed. It builds six textured GLB files in Saved/Art from the same geometry used by the browser. See the [art and import guide](Docs/Art.md) for Blender checks, Unreal asset names and placement. The exported knights are static models. Walking, guarding, cloth movement and rain currently run in the browser.
 
 ## Rebuild and test
 
@@ -98,6 +104,9 @@ The shell suite needs Python 3, Node 20+, a POSIX shell and a C++17 compiler. Us
 | Docs/KING-Worldbook.pdf | Concept art, first session, empire and playtest |
 | Docs/Nightwatch.md | Live siege, land, oaths and private host |
 | Watch/src | WebGL courtyard, controls, sound and simulation |
+| Watch/media | Title art and material sheet |
+| Docs/Art.md | Asset export, scale and Unreal import checks |
+| Tools | Mesh generator and Blender verification |
 | Docs/FieldTest.md | Editor setup and physical gate checks |
 | Docs/World.md | Proposed world mechanics, growth, persistence and scale |
 | Docs/Verification.md | Tested paths and remaining unknowns |

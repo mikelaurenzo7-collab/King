@@ -15,10 +15,12 @@ with rules.open('a', encoding='utf8') as out:
     out.write((src / 'simulation.js').read_text(encoding='utf8'))
     out.write('\nmodule.exports.stepWorld = stepWorld;\n')
 page = (src / 'index.html').read_text(encoding='utf8')
-for name in ['skin.css', 'simulation.js', 'scene.js', 'sound.js', 'play.js']:
+for name in ['skin.css', 'simulation.js', 'weather.js', 'armour.js', 'rookfall.js', 'geometry.js', 'scene.js', 'sound.js', 'play.js']:
     page = page.replace('/*' + name + '*/', (src / name).read_text(encoding='utf8'))
 page = page.replace('/*core*/', js)
 for f in (table / 'media').glob('*.woff'):
+    page = page.replace('@@' + f.name + '@@', base64.b64encode(f.read_bytes()).decode())
+for f in (root / 'media').glob('*.jpg'):
     page = page.replace('@@' + f.name + '@@', base64.b64encode(f.read_bytes()).decode())
 licenses = '\n'.join(f.read_text(encoding='utf8') for f in sorted((table / 'media').glob('*-LICENSE.txt')))
 page = page.replace('</body>', '<!-- Fonts and licensing\n' + licenses.replace('--', '- -') + '\n-->\n</body>')

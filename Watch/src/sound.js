@@ -1,6 +1,6 @@
 // Modal bells, bowed fifths, wind, chain and footsteps generated at play time.
 function score(){
- let ac,gain,air,enabled=true,st=0,note=0,last=0;
+ let ac,gain,air,noiseBuffer,enabled=true,st=0,note=0,last=0;
  function tone(hz,vel,decay,delay=0,type='sine',rise=.012){
   if(!ac||!enabled)return;
   const a=ac.currentTime+delay,osc=ac.createOscillator(),g=ac.createGain();
@@ -11,6 +11,15 @@ function score(){
  function bell(freq=220,delay=0){
   [1,1.49,2.03,2.57,3.87,5.13].forEach((x,i)=>tone(freq*x,.21/(1+i*.85),4.7/(1+i*.24),delay));
  }
+ function noiseBurst(low,high,volume,duration,delay=0){
+  if(!ac||!enabled||!noiseBuffer)return;
+  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=noiseBuffer;src.loop=true;hp.type='highpass';hp.frequency.value=low;lp.type='lowpass';lp.frequency.value=high;
+  const a=ac.currentTime+delay;
+  g.gain.setValueAtTime(.00001,a);g.gain.exponentialRampToValueAtTime(volume,a+.009);
+  g.gain.exponentialRampToValueAtTime(.00001,a+duration);
+  src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(gain);src.start(a,Math.random()*3);src.stop(a+duration+.018);
+ }
  function start(){
   if(!enabled)return;
   try{
@@ -19,14 +28,21 @@ function score(){
    const buf=ac.createBuffer(1,ac.sampleRate*5,ac.sampleRate),ar=buf.getChannelData(0);
    for(let i=0;i<ar.length;i++)ar[i]=(Math.random()-.5)*.34;
    const breeze=ac.createBufferSource();breeze.buffer=buf;breeze.loop=true;air=ac.createBiquadFilter();air.type='lowpass';air.frequency.value=590;
-   breeze.connect(air);air.connect(gain);breeze.start();ac.resume().catch(()=>{});bell(146.83);
+   breeze.connect(air);air.connect(gain);breeze.start();
+   noiseBuffer=buf;
+   const rain=ac.createBiquadFilter(),rainLevel=ac.createGain();
+   rain.type='bandpass';rain.frequency.value=2800;rain.Q.value=.51;rainLevel.gain.value=.32;
+   breeze.connect(rain);rain.connect(rainLevel);rainLevel.connect(gain);
+   noiseBurst(32,102,.82,3.2,.85);
+   ac.resume().catch(()=>{});bell(146.83);
   }catch{enabled=false}
  }
  function toggle(){enabled=!enabled;if(enabled)start();if(gain)gain.gain.setTargetAtTime(enabled?.43:0,ac.currentTime,.03)}
  function pulse(t,moving,stress){
   if(!enabled||!ac)return;
   if(moving&&t>st){
-   st=t+.32;tone(94,.088,.11);tone(133,.036,.09,.02,'triangle');
+   st=t+.266;noiseBurst(55,700,1.4,.24);noiseBurst(1100,4400,.38,.18,.036);
+   tone(84,.094,.14);tone(518,.018,.09,.029,'triangle');tone(704,.016,.096,.045);
   }
   if(t>last){
    last=t+(stress?1.42:3.74);
@@ -41,6 +57,6 @@ function score(){
  }
  return {start,toggle,hidden,on:()=>enabled,pulse,bell,
   chain:()=>{for(let i=0;i<12;++i){tone(150+i%3*32,.069,.14,i*.106,'triangle');tone(1100+i%4*38,.015,.19,i*.106)}},
-  hit:()=>{tone(81,.32,.24,0,'triangle');tone(542,.082,.54);tone(903,.056,.32,.04)},
+  hit:()=>{noiseBurst(360,5800,1.78,.39);tone(81,.32,.24,0,'triangle');tone(542,.082,.54);tone(903,.056,.32,.04)},
   end:()=>{bell(146.83);bell(220,.26);bell(293.66,.6)}};
 }
