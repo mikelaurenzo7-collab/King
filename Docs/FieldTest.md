@@ -2,15 +2,31 @@
 
 ## Build status
 
-This is source for a UE 5.7 C++ experiment. Only the portable RealmRules.h component has run natively in this environment. Engine compilation, rendering, physics and multiplayer behavior need to be checked in Unreal Editor. No third-party engine content or generated binaries are bundled.
+This is source for a UE 5.7 C++ experiment. The portable RealmRules.h and NightWatch.h rules have run natively here. Engine compilation, rendering, physics and multiplayer behavior need to be checked in Unreal Editor. No third-party engine content or generated binaries are bundled.
 
 ## Open and run
 
-1. Extract the entire KING folder. Use a UE 5.7 installation with its supported C++ toolchain. Generate project files for King.uproject and build the KingEditor target in Development Editor. If using another UE release, associate a copy with that installation and treat any required changes as a port.
-2. Open King.uproject. The editor will show the engine Entry map, which is empty before Play. KingMode creates the courtyard at runtime. If you use a new empty map, set the GameMode override to KingMode.
-3. Begin with Standalone. It intentionally gives one controller the active role at each step for debugging. Mouse looks around. WASD moves the rider. Use the top-row number keys shown in the HUD. Walk to the amber winch on the right of the gate to seal a captain's order.
-4. For separate viewpoints use Play In Editor with three players, Play As Client and New Editor Window. Match houses by HUD labels. The first three controllers receive Ash, Reed and Flint. Others observe. A disconnected house can be taken by the next connection. This is temporary test seating without identity recovery.
-5. Run a separate packaged dedicated server later using a compatible engine source build and KingServer.Target.cs. Do not treat a successful editor run as a packaged server test.
+1. Clone the repository or extract the entire KING folder. Use a UE 5.7 installation with its supported C++ toolchain. Generate project files for King.uproject and build the KingEditor target in Development Editor. If using another UE release, associate a copy with that installation and treat any required changes as a port.
+2. Open King.uproject. The Entry map is empty before Play. KingWatchMode builds the court at runtime. Start in Standalone. A shared client test uses Play As Client with three New Editor Windows. A dedicated server build through KingServer.Target.cs needs a compatible engine source build. Test that separately.
+3. The native graybox is a separate program from the browser. It starts a new session at launch. There are no invitation links, portraits, offline browser saves or host migration in the editor. Standalone puts you in Flint with two automatic fighters.
+
+## Nightwatch · default mode
+
+Try these checks with the C++ module loaded. They are test instructions awaiting execution.
+
+- Check the third-person camera. Move with WASD, look with the mouse. Approach the bell on the left, the standard in front of you and the winch on the right. The hold prompt should appear within 215 cm. Verify that releasing E or Space interrupts the action.
+- Recreate the [private playthrough](Nightwatch.md) in three windows. The first three seats are Flint, Ash and Reed. Read your own house label. A fourth window observes. Input sends a direction and button to the server. Verify that orders for the previous night have no effect.
+- Confirm the winch opens the gate after 36 ticks and the bell delays the breach to 140 ticks. Check the bridge boundaries, the standard disappearing from its stand and the carrier's pennant switching on a strike. Parry on approach. Check for one payout even on simultaneous hits at dawn.
+- A bearer plants at the far plinth by holding E for 32 ticks. At council, use 1 through 4 for an estate. Only the winner can press C to switch the next captain. After everyone finishes, Enter begins the next watch.
+- Disconnect the captain. Confirm a bot moves the vacant seat, then reconnect before the next watch. Verify a late entrant sees the current gate, banner, gold, deeds and roles. Seats follow join order. No identity recovery is implemented.
+- The server runs the portable movement bounds at 20 Hz. The pawns interpolate these positions for display. Test responsiveness under latency. Gate art uses a binary raised state in this mode. The browser has animated lift and synthesized sound. The two renderers have different fidelity.
+
+## Original war table · optional mode
+
+To run the earlier order-based test, use the KingMode override on a separate empty test map, or open the engine Entry level from the console with `open /Engine/Maps/Entry?game=/Script/King.KingMode`.
+
+1. Begin with Standalone. It gives one controller the active role at each step for debugging. Mouse looks around. WASD moves the rider. Use the top-row number keys shown in the HUD. Walk to the amber winch on the right of the gate to seal a captain's order.
+2. For separate viewpoints use three players and Play As Client. The first three controllers receive Ash, Reed and Flint. Additional clients observe. A disconnected house can be taken by the next connection.
 
 ## Reproduce the sale
 
@@ -24,7 +40,7 @@ This is source for a UE 5.7 C++ experiment. Only the portable RealmRules.h compo
 | Dusk | All | Observe | Reed takes the throne. Ash takes Greyfen. Flint earns the bribe. Gold after income is 8, 2 and 11 |
 | Morning | Reed | 1 | The next day begins. The gate closes when the threshold clears |
 
-In the source, the captain's choice remains sealed until the response. Opening is visualized at dusk even if the defenders win the ensuing fight. The abstract adjudication is temporary. The next build should stage the breach and make players hold the keep in real time.
+In the source, the captain's choice remains sealed until the response. Opening is visualized at dusk even if the defenders win the ensuing fight. To test a real-time breach separately, return to KingWatchMode.
 
 ## Negative and recovery cases
 

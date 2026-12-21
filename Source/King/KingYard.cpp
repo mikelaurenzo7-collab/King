@@ -141,8 +141,8 @@ void AKingYard::Tick(float DeltaTime)
     Super::Tick(DeltaTime);
     if(HasAuthority() && bWaitingForClearance) SetOpen(false);
 }
-void AKingYard::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AKingYard::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-    Super::GetLifetimeReplicatedProps(Out);
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AKingYard,bRaised);
 }

@@ -1,8 +1,44 @@
-# KING / Rookfall • 0.1
+# KING
 
-A game design, a playable negotiation experiment, and the starting source for an Unreal Engine 5.7 prototype. Start with KING-Project.md and Docs/KING-Worldbook.pdf. Original visual studies are in Table/media. The worldbook contains the playthrough on page 8.
+*When you left, they called you King. When you came back, you had to knock.*
 
-## Play immediately
+![Rookfall, the river capital. Concept art for KING.](Table/media/capital.jpg)
+
+**0.2 · Nightwatch** is the first playable fight for Rookfall. You hold the keys. Sound the alarm, accept four gold for opening the gate, or steal the banner and crown your own house. Anyone who gets close enough can stop you.
+
+KING is being designed as a persistent, player-built medieval world in Unreal Engine. This repository tests one city with three rival houses. No online service is running. The [project brief](KING-Project.md) describes the direction. Read the [illustrated worldbook](Docs/KING-Worldbook.pdf) for the valley, the houses and the original negotiation.
+
+## Take the watch
+
+From the repository root, run the following with Python 3.
+
+```sh
+python3 Watch/build.py
+```
+
+Open **Watch/KING-Nightwatch.html** in a browser with JavaScript and WebGL 2. The standalone file includes the game, fonts, synthesized audio and 3D scene. It works offline. Open the file itself in the browser if a file preview shows an empty page.
+
+- Tap a destination to run there, or use WASD and drag to look. Touch screens also have a movement stick. The three destinations have hotkeys 1, 2 and 3 in screen order.
+- Hold E, Space or the round action button to make your choice. The bell gives defenders seven seconds. The winch gives the rival a way in after 1.8 seconds. Taking the standard makes both sides your enemies.
+- Tap to strike a nearby enemy. Hit a carrier to steal the banner. While carrying, time a parry just before the blow. Hold at the gold plinth for 1.6 seconds to take the hall. Dawn comes after 35 seconds. F follows your current objective.
+- Visit **Council & estates** after the fight. Buy an estate with your winnings. If you took the crown, name the next captain. Every estate pays its owner at the following settlement, even if the owner loses the city.
+- Solo play starts as Flint against two computer houses. Your house stays the same as its job changes. Local storage, where available, keeps the next night's starting state. Pause to reset a saved campaign.
+
+## Host Nightwatch for friends
+
+Build first, then run the host with Node.js 20 or newer.
+
+```sh
+node Watch/host.cjs
+```
+
+Open the three printed invitations in separate browser profiles or devices. **Flint** starts at the standard, **Ash** guards the keep and **Reed** approaches from the bridge. The bare URL in a fresh profile opens an observer view. Only send a house link to the person entrusted with it. Start with Flint so the other players have time to enter before the captain acts.
+
+The host listens on loopback port 8124. To play across devices on a trusted LAN, set BIND to the actual private IP of the host machine as in the war table example below. Set PORT if needed. Treat the printed links and Watch/watch.private.json as private. Plain HTTP and shared invitation keys are meant for trusted testing only. Keep the host off the public internet.
+
+The host advances the world at 20 ticks per second while anyone is playing. Unoccupied houses get computer fighters. A disconnected player's movement stops after 0.3 seconds. After 2.5 seconds a bot fills their seat if another player remains. If everyone leaves, the watch pauses. Reopen an invitation to reclaim a seat. Stop with Ctrl-C and start again from the same directory to recover the host save. Read [Nightwatch](Docs/Nightwatch.md) for council rules, recovery and a three-person test.
+
+## Play the original war table
 
 After cloning, run `python3 Table/build.py` from the repository root. Open Table/KING-Rookfall.html in a browser with JavaScript enabled. The file includes its artwork, fonts and logic and can run offline. File previews that disable scripts will not run the game. Open the actual file in a browser.
 
@@ -13,7 +49,7 @@ After cloning, run `python3 Table/build.py` from the repository root. Open Table
 
 The first day is open ended. Try sending your army to Greyfen and give House Flint the keys. Ask Reed what it would take to stay away. More than one person can have a good day.
 
-## Separate screens on a trusted network
+### Host the war table on a trusted network
 
 The optional private host uses the built-in Node.js HTTP server. It requires Node 20 or newer. Run from the extracted KING directory.
 
@@ -40,15 +76,15 @@ The host saves after each accepted order. Stop with Ctrl+C. Restart from the sam
 
 ## Unreal source
 
-Open King.uproject with a compatible C++ development setup. The KingEditor target, game target and separate server target are included. The native starter uses an engine entry map and assembles the court from basic shapes in code. The browser host and the Unreal session are separate experiments. They do not connect to one another. See Docs/FieldTest.md for the editor walkthrough.
+Open King.uproject with a compatible C++ development setup. The KingEditor target, game target and separate server target are included. KingWatchMode is the default. It builds a graybox on the engine Entry map from built-in primitives. KingMode runs the earlier sealed-order experiment. The browser and Unreal experiments have separate rendering, networking and saves. The two browser games also have independent campaigns. Only the portable rules have been compiled here. An editor build remains outstanding. See Docs/FieldTest.md for the editor walkthrough.
 
 ## Rebuild and test
 
-The portable integer rules in Source/King/RealmRules.h feed both builds. Table/build.py translates the small supported C++ subset to JavaScript, writes Table/rules.cjs and embeds the same rules into the HTML. The generator handles the current subset only. Update its translation and parity tests if you add new C++ constructs.
+Source/King/NightWatch.h and Source/King/RealmRules.h hold the portable integer rules. Each build script uses Table/emit_rules.py to generate its own rules.cjs and standalone HTML. The generator handles the current subset only. Update its translation and parity tests if you add new C++ constructs.
 
 ```sh
-python3 Table/build.py
 sh Tests/run.sh
+python3 Tests/watch_browser.py
 python3 Tests/browser.py
 ```
 
@@ -60,6 +96,8 @@ The shell suite needs Python 3, Node 20+, a POSIX shell and a C++17 compiler. Us
 | --- | --- |
 | KING-Project.md | Creative direction and current decisions |
 | Docs/KING-Worldbook.pdf | Concept art, first session, empire and playtest |
+| Docs/Nightwatch.md | Live siege, land, oaths and private host |
+| Watch/src | WebGL courtyard, controls, sound and simulation |
 | Docs/FieldTest.md | Editor setup and physical gate checks |
 | Docs/World.md | Proposed world mechanics, growth, persistence and scale |
 | Docs/Verification.md | Tested paths and remaining unknowns |

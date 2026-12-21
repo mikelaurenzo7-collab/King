@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-server="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091217">
+<title>KING · Nightwatch</title>
+<style>/*skin.css*/</style>
+</head>
+<body>
+<canvas aria-label="Rookfall gatehouse" id="field"></canvas>
+<main id="lobby">
+ <div id="prologue">
+  <div class="over">Rookfall <i></i> Nightwatch</div>
+  <h1>KING</h1>
+  <p id="premise">The king gave you the keys.<br>His enemy knows your price.</p>
+  <button id="start" class="gilt">Take the watch</button>
+  <button id="about" class="secondary">How to play</button>
+ </div>
+ <div id="foot">Solo campaign <i></i> Saves on this device</div>
+</main>
+<section id="hud" hidden>
+ <div id="flag"><small>Night <span id="night"></span></small><b id="myhouse"></b><span id="gold"></span></div>
+ <div id="mission"><small id="clock"></small><b id="task"></b></div>
+ <div id="nav"><button id="audio" aria-label="Mute sound"></button><button id="help" aria-label="Pause and view controls">Ⅱ</button></div>
+ <div id="pins"></div>
+ <div id="news" aria-live="polite"></div>
+ <div id="guide"><span id="context"></span><div id="routes"></div></div>
+ <div id="stick"><span></span></div>
+ <button id="act"><span id="actkey">E</span><span id="verb"></span></button>
+ <div id="keys">WASD <em>move</em> · Drag <em>look</em> · E <em>act</em></div>
+</section>
+<section id="result" hidden><div id="outcome"></div></section>
+<dialog id="council">
+ <div class="over">Council of Rookfall</div>
+ <h2 id="balance"></h2>
+ <p id="steward"></p>
+ <div id="captains"></div>
+ <p id="terms">Each estate pays 1 gold per night. Buy one per night. A displaced owner receives 2 gold.</p>
+ <div id="deeds"></div>
+ <p id="notice" aria-live="polite"></p>
+ <button id="leave" class="gilt">Return</button>
+</dialog>
+<dialog id="book">
+ <div class="over" id="bookTitle">Field guide</div>
+ <h2>Whose banner flies?</h2>
+ <p><strong>Move</strong> with WASD, the touch stick, or tap an objective. Drag the view to look around. Tap a destination again to turn and follow.</p>
+ <p><strong>The captain decides.</strong> Hold E or the action button by the bell to warn the ruler. At the winch, sell entry to the challenger for four gold if they win. At the standard, take the city for yourself.</p>
+ <p><strong>Take the keep.</strong> Shield strike a nearby rival to stun them and steal their banner. If an ally carries it, stop the defender. While carrying, tap just before a strike to parry it. Hold at the keep for 1.6 seconds to claim the crown.</p>
+ <p><strong>At dawn</strong> the current ruler keeps the city if nobody plants the banner. The winning house earns two gold. A loyal captain earns one if the crown holds.</p>
+ <button id="back" class="gilt">Continue</button>
+ <button id="soundOption" class="secondary">Sound on</button>
+ <button id="reset" class="secondary">Start a new realm</button>
+</dialog>
+<div id="error" role="alert" hidden></div>
+<script>
+'use strict';
+/*core*/
+/*simulation.js*/
+/*scene.js*/
+/*sound.js*/
+/*play.js*/
+</script>
+</body></html>

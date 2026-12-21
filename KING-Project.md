@@ -29,17 +29,17 @@ Start with an ordinary job that matters. A stranger can spot an ambush, earn a d
 - Public challenges protect meaningful opportunities to defend a capital. A breach creates a fight for the keep. No individual can erase everybody else's work with one click.
 - Treat all specific costs, names of places, test populations and timers as proposals until playtests earn them a place.
 
-## Current build 0.1
+## Current build 0.2
 
-The browser war table uses four estates and three houses to isolate the gate decision. It supports computer opponents, shared-screen private turns and an optional private server. It deliberately compresses the conquest of a city into a single contest. It has no 3D travel, user-created houses or open-world combat.
+Nightwatch puts the captain in a third-person courtyard. Ash gave Flint the keys. Reed is on the bridge. A bell changes the time to breach, the winch can buy a new ally and the standard gives Flint a claim to the hall. The encounter ends with a council. The crown appoints a captain. Houses buy land that pays them even after they lose Rookfall. Losing the court can leave you rich enough to buy its food supply.
 
-The Unreal C++ starter shares its decision rules with that prototype. Its source includes a third-person graybox, a bridge, a winch, a replicated gate and server checks. The portable C++ rules and browser sessions have been exercised. The Unreal project still requires an editor build and a multiplayer playtest. The paintings are concept art.
+The WebGL build supports solo nights and a trusted host with separate screens, absent-house fighters and a saved campaign. The earlier war table isolates negotiations, private orders, estates and the decision to recall an army. These experiments have separate worlds and rules. The Unreal 5.7 C++ project includes a native graybox for each. Its shared portable rules have run here. Its Unreal modules still need an editor build and a multiplayer playtest.
 
-## Continue from here
+## Next field work
 
-1. Review the ten-page KING Worldbook. Play day one twice, changing only the ruler's final order.
-2. Build the editor target and test the gate in three client windows. Confirm distance, authority, privacy, delayed closure and late join.
-3. Replace abstract force with a group crossing a bridge and carrying a banner. Give a witness a bell to ring, a defender an inner bar and a courier a way to bring help.
-4. Save one contested town, then let a new player earn a charter in it the following day. Test persistence before widening the map.
+1. Run the Nightwatch and war table checklists in Docs/FieldTest.md. Compare the locations, timing, ownership and role changes with the browser tests. Measure input delay and verify replication before scaling out.
+2. Connect an actual private offer to a live battle. Lock up the offered gold before the siege and release it once. Allow a defender to operate an inner bar while a messenger can call for help.
+3. Make Westmill reachable from Rookfall. Give the first independent player a paid grain run, a choice of employer and a witness to the delivery. An estate should feed whoever holds the road.
+4. Keep one town and its charters through a server restart with authenticated players. Prove a newcomer can enter the following day, earn a charter and compete with the old guard before widening the map.
 
 The decisive playtest question is simple. After losing your capital, who do you go looking for first?

@@ -32,7 +32,7 @@ public:
     AKingYard();
     void SetOpen(bool bValue);
     virtual void Tick(float DeltaTime) override;
-    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     static FVector Winch();
 private:
     bool bWaitingForClearance=false;

@@ -1,6 +1,6 @@
 # Designing the persistent world
 
-This is the proposal for the next builds. The browser experiment covers only the choice at the gate. Its turns, three preset houses, forces and instant settlement are abstractions.
+The war table tests private orders. Nightwatch tests movement, a breach, a contested banner and a council at Rookfall. Both have three preset houses. The rest of this document proposes how independent lives, rule and siege could fit together across an open world.
 
 ## What a player actually does
 
