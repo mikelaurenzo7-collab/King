@@ -6,7 +6,7 @@ Play as the captain first. Take the gate twice. Keep your ally on the first watc
 
 ## The three oaths
 
-Tap an objective to move there. Release the stick or movement keys first. Hold the action for 1.2 seconds within 2.15 metres of the site. Releasing early or leaving the site interrupts the choice. The captain alone can commit an oath.
+Tap an objective to move there. Release the stick or movement keys first. Hold the action for 1.2 seconds within 2.15 metres of the site. Releasing early cancels any choice. Walking out of range also interrupts a bell or standard action. The winch guides your steps while held. The captain alone can commit an oath.
 
 | At the gate | What changes | Who gets paid |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ Every winner receives two gold. Oath payments come from the scenario. A negotiat
 The crown changes hands only when a bearer plants the banner. An allied captain plants for their pledged house. A captain who seized the standard plants for themselves. If dawn breaks first, the old ruler stays. Planting on the final tick wins.
 
 Close to within 2.35 metres and strike. A hit stuns for 1.8 seconds and steals a carried standard. A carrier is slower and can turn back one blow during a timed 0.85-second parry. A strike takes 3.3 seconds to recover. A parry takes four. There is a short period of protection after getting hit or taking possession. Follow the banner, move manually to break away, or protect a friend who needs 1.6 seconds at the keep. The plinth is opposite the gate.
+
+For the winch, the first half of the 24-tick hold brings the captain to the bar. The second half carries both hands along the arc. This automatic movement only runs while working the winch. Release the action before tick 24 to cancel and regain free movement. The captain stays where the hold ended. On a successful sale the web camera looks back toward the gate while the captain moves to intercept the defender. Steer or select a route to take control immediately.
 
 The gate opens at the end of its timer. The animation begins earlier. Nightwatch uses centimetre positions and horizontal distances in a bounded courtyard. The gate passage and bridge have narrower limits. Scenery and other characters do not block movement in this test.
 

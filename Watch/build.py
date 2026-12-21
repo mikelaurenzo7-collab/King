@@ -15,7 +15,7 @@ with rules.open('a', encoding='utf8') as out:
     out.write((src / 'simulation.js').read_text(encoding='utf8'))
     out.write('\nmodule.exports.stepWorld = stepWorld;\n')
 page = (src / 'index.html').read_text(encoding='utf8')
-for name in ['skin.css', 'simulation.js', 'weather.js', 'armour.js', 'rookfall.js', 'geometry.js', 'scene.js', 'sound.js', 'play.js']:
+for name in ['skin.css', 'simulation.js', 'weather.js', 'winch.js', 'armour.js', 'rookfall.js', 'geometry.js', 'scene.js', 'sound.js', 'play.js']:
     page = page.replace('/*' + name + '*/', (src / name).read_text(encoding='utf8'))
 page = page.replace('/*core*/', js)
 for f in (table / 'media').glob('*.woff'):

@@ -2,11 +2,15 @@
 
 #include "CoreMinimal.h"
 #include "KingCourt.h"
+#include "WinchMotion.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "WatchCourt.generated.h"
 
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
+class USpringArmComponent;
+class UPointLightComponent;
 
 // Only the public view replicates. The mode retains the absent captain's plan.
 UCLASS()
@@ -17,6 +21,12 @@ public:
     AKingWatchState();
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     UPROPERTY(Replicated) TArray<int32> View;
+    // One local interpolation clock for the crank and both of the operator's hands.
+    WinchMotion::Pose ReadWinch();
+private:
+    WinchMotion::Pose Previous{}, Latest{};
+    int32 LastSequence=INDEX_NONE, PoseNight=INDEX_NONE;
+    double ReceivedAt=0.;
 };
 
 UCLASS()
@@ -26,6 +36,7 @@ class KING_API AKingWatchYard : public AKingYard
 public:
     AKingWatchYard();
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     void ShowStandard(bool bVisible);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     UFUNCTION() void OnRep_Standard();
@@ -34,6 +45,9 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Standard;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Cloth;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> ImportedStandard;
+    UPROPERTY() TObjectPtr<USceneComponent> Grille;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Capstan;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Brazier;
 };
 
 // Movement is derived from the authoritative centimetre coordinates on every
@@ -53,6 +67,16 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shield;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Cape;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Harness;
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> TurnRig;
+    UPROPERTY() TObjectPtr<USceneComponent> Mannequin;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> UpperArms;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Forearms;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Hands;
+    UPROPERTY() TObjectPtr<USpringArmComponent> Boom;
+    double WinchView=0.;
+    void FrameWinch(double Time, float DeltaSeconds);
+    void LoadArmour(int32 House);
+    void Reach(double Grip);
     int32 LastNight=0;
     float Gait=0.f;
 };

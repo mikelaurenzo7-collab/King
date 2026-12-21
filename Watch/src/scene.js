@@ -53,6 +53,10 @@ function createCourt(canvas){
   }
   gl.viewport(0,0,canvas.width,canvas.height);
   const step=1-Math.exp(-dt*22);
+  const lever=winchPose(s);
+  const operator=s[Warden];
+  const focus=lever.active&&h===operator&&!idle?winchEase((lever.time-.10)/.40):0;
+  const sweep=(a,b,w)=>a+Math.atan2(sin(b-a),cos(b-a))*w;
   for(let i=0;i<3;i++){
    const x=s[X0+i]*.01,z=s[Z0+i]*.01;
    if(!display[i]||Math.hypot(display[i].x-x,display[i].z-z)>7)display[i]={x,z,f:i===s[Invader]?0:Math.PI,a:0,p:0,guard:0};
@@ -63,11 +67,34 @@ function createCourt(canvas){
     d.a+=Math.hypot(dx,dz)*step*2.46;d.p=Math.min(1,d.p+dt*12);
    }else d.p=Math.max(0,d.p-dt*9);
    const guard=s[Carrier]===i?(s[Parry]?.42:0):s[Rest0+i]>58?.34:0;
+   d.turn=null;
+   if(i===operator&&lever.active){
+    const align=winchEase((lever.time-.15)/.4);
+    d.f=sweep(d.f,lever.angle-Math.PI/2,align);
+    d.x+=(x-d.x)*align;d.z+=(z-d.z)*align;
+    if(lever.time>=.25){
+     d.turn=lever;d.p=0;
+     // Keep web palms on the exact bar centre between centimetre samples.
+     if(lever.grip===1){
+      d.x=4.05+1.10*sin(lever.angle)+.50*cos(lever.angle);
+      d.z=3.20+1.10*cos(lever.angle)-.50*sin(lever.angle);
+     }
+    }
+   }else if(i===operator&&s[Oath]===2&&s[Clock]===0){
+    d.turn=turnPose(1.2);d.p=0;d.f=-.65-Math.PI/2;
+    d.x=x;d.z=z;
+   }
    d.guard+=(guard-d.guard)*(1-Math.exp(-dt*(guard?30:13)));
    dark.set([d.x,0,d.z],i*3);
   }
-  const me=display[h],yaw=idle?-.13+.068*sin(t*.15):cam.yaw;
-  const pitch=idle?.066:cam.pitch-.153,dir=[sin(yaw),0,-cos(yaw)],focal=aspect<.83?1.13:1.64;
+  // Bring the handle into the frame without changing input direction. Ease
+  // back to free look on release, including when the captain cancels the sale.
+  const me=display[h];
+  if(me.shot===undefined||idle)me.shot=0;
+  me.shot=focus>me.shot?focus:Math.max(focus,me.shot-dt*2.25);
+  const framing=winchEase(me.shot),closeYaw=aspect<.83?.37:.54;
+  const yaw=idle?-.13+.068*sin(t*.15):sweep(cam.yaw,closeYaw,framing);
+  const pitch=idle?.066:(cam.pitch-.153)*(1-framing)+.185*framing,dir=[sin(yaw),0,-cos(yaw)],focal=aspect<.83?1.13:1.64;
   const forward=[dir[0]*cos(pitch),-sin(pitch),dir[2]*cos(pitch)],right=[cos(yaw),0,sin(yaw)],up=cross(right,forward);
   const arm=(aspect<.83?2.70:2.064)+me.p*.29,shoulder=aspect<.83?.258:.742;
   let cx=me.x-dir[0]*arm+right[0]*shoulder,cz=me.z-dir[2]*arm+right[2]*shoulder;
@@ -84,16 +111,17 @@ function createCourt(canvas){
    }
   }
   const inside=Math.hypot(me.x-cx,me.z-cz)<1.29;
-  const eye=idle?[1.8+sin(t*.15)*1.1,3.0,17.3+cos(t*.15)]:inside?[me.x,1.78,me.z]:[cx,1.79+Math.max(0,pitch-.12)*2.1+.021*me.p*sin(me.a*2.),cz];
+  const normalEye=idle?[1.8+sin(t*.15)*1.1,3.0,17.3+cos(t*.15)]:inside?[me.x,1.78,me.z]:[cx,1.79+Math.max(0,pitch-.12)*2.1+.021*me.p*sin(me.a*2.),cz];
+  const reach=aspect<.83?2.57:1.94;
+  const closeEye=[4.0-reach*sin(closeYaw),1.61,4.02+reach*cos(closeYaw)];
+  const eye=normalEye.map((q,j)=>q+(closeEye[j]-q)*framing);
   geo.reset();
   const ruler=s[Stage]===2?s[Winner]:s[Ruler];
-  const open=s[Oath]?Math.max(0,Math.min(1,(s[Clock]-s[Breach]+33)/33)):0;
-  const lift=open*open*(3-2*open)*6.23;
-  work(lift,lift+(s[Duty]===2?s[Charge]*.056:0),ruler,t);
+  work(lever.lift,lever.angle,ruler,t);
   for(let i=0;i<3;i++){
-   if(i===h&&inside&&!idle)continue;
+   if(i===h&&inside&&!idle&&framing<.65)continue;
    const d=display[i];
-   knight(d.x,d.z,d.f,i,sin(d.a)*d.p,cos(d.a)*d.p,s[Stun0+i]>0,s[Carrier]===i,d.guard,t,d.a,i===h||Math.hypot(d.x-me.x,d.z-me.z)<7);
+   knight(d.x,d.z,d.f,i,sin(d.a)*d.p,cos(d.a)*d.p,s[Stun0+i]>0,s[Carrier]===i,d.guard,t,d.a,i===h||Math.hypot(d.x-me.x,d.z-me.z)<7,d.turn);
   }
   if(s[Stage]===0)standard(0,0,7.9,s[Warden],1,t);
   if(s[Stage]===2)standard(0,.79,21.8,s[Winner],1.35,t);

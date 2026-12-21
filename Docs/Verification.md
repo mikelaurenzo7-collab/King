@@ -1,4 +1,13 @@
-# Build 0.3 verification
+# Build 0.4 verification
+
+## The gate captain
+
+- The portable C++ test swept 102,350 valid centimetre positions in the winch area. Each reached the operating mark by tick 12 within the movement limit. Releasing on ticks 1 through 23 prevented the sale. Both runtimes agreed on 510 sampled motion states across the three oaths.
+- The original approach lost a centimetre to integer rounding at (201, 253). The revised step uses the remaining distance budget where it fits. The sweep includes this edge.
+- The JS rig test measured fixed limb lengths, planted ankles, hand contact, topology and finite geometry at 73 samples. Blender 4.3.2 reimported all three skinned GLBs and three FBX copies, including animation and embedded textures. A separate check loaded all seven static GLBs.
+- Reopening the packed Blender study verified both hand transforms against the rotating bar at 37 contact samples and the gate lift to 6.23 m. These measurements cover the exported art and the staged animation.
+- One three-browser run during simultaneous software rendering stalled on the winch. The diagnostic trace showed a 385 ms polling gap and loss of charge during a continuous hold. The host expires input after 300 ms. The revised web client lowers resolution earlier during slow online frames. The ordinary three-browser test passed. A longer stall can still interrupt a hold. The host timeout is unchanged.
+- The phone-sized WebKit cancellation, mute, retry and clearance test passed. Run `python3 Tests/turn_browser.py` after the build to repeat it. No physical handset was used.
 
 ## Nightwatch · executed here
 
@@ -15,7 +24,7 @@ During the 0.3 rebuild the first live session stalled before the winch appeared.
 ## Nightwatch · art
 
 - Inspected the 3D gatehouse from the court, bridge and hall, including a shield block and a change of banner. The title painting is a separate still.
-- Exported the courtyard, gate, standard and three houses’ knights from the web geometry. Blender 4.3.2 imported all six GLB files with geometry, texture coordinates and materials. The check measured a 5.15 m gate and figures approximately 1.88 m tall. Reproduce with [Docs/Art.md](Art.md).
+- Exported the courtyard, gate, standard and three houses’ knights from the web geometry. Blender 4.3.2 imported the original six GLB files with geometry, texture coordinates and materials. The check measured a 5.15 m gate and figures approximately 1.88 m tall. Reproduce with [Docs/Art.md](Art.md).
 - The preview follows scripted inputs and cameras at a fixed step. It demonstrates the web renderer. It provides no measurement of frame rate on a player's device.
 
 The host tests use isolated temporary saves. The game fixture has three active seats. No performance or concurrency claim for the open world follows from these checks. The web renderer, sound and UI are independent of the native Unreal presentation.

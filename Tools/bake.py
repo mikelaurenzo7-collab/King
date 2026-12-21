@@ -1,4 +1,4 @@
-"""Bake the game's shared geometry and material layers into static glTF 2.0.
+"""Bake the game's shared geometry, materials and winch rigs into glTF 2.0.
 Usage: python3 Tools/bake.py  (requires Playwright WebKit, no network).
 """
 import base64
@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import struct
 from playwright.sync_api import sync_playwright
+from rig import CaptainRig
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'Saved' / 'Art'
@@ -60,7 +61,7 @@ def rgba_to_material(entry):
     return (code,tint), (x,y,z,nx,ny,nz,*uv)
 
 
-def bake(name, raw, layers):
+def bake(name, raw, layers, rig=None):
     buffer = bytearray()
     root = dict(asset=dict(version='2.0',generator='KING • Rookfall'), scene=0,
                 scenes=[dict(nodes=[0])], nodes=[dict(name=name,mesh=0)],
@@ -112,6 +113,9 @@ def bake(name, raw, layers):
         for vertex in vs:
             if not all(math.isfinite(n) for n in vertex):
                 raise ValueError('Non-finite vertex in '+name)
+            if rig:
+                # A seam at a hinge can share position and normal but not skin.
+                vertex += (rig.triangle_joint[a // 144],)
             indexes.append(vertices.setdefault(vertex,len(vertices)))
 
     for (kind,tint),(verts,ids) in groups.items():
@@ -123,15 +127,20 @@ def bake(name, raw, layers):
             mat['normalTexture'] = dict(index=bitmap(layer,True),scale=.75 if layer!=3 else .43)
         if kind in (7,18): mat['emissiveFactor'] = [1.,.28,.035]
         root['materials'].append(mat)
-        geom = view(b''.join(struct.pack('<8f',*p) for p in verts),34962,32)
+        geom = view(b''.join(struct.pack('<8f',*p[:8]) for p in verts),34962,32)
         index = view(struct.pack('<'+'I'*len(ids),*ids),34963)
         bounds = list(zip(*verts))[:3]
         pos = accessor(geom,5126,len(verts),'VEC3',min=list(map(min,bounds)),max=list(map(max,bounds)))
         normals = accessor(geom,5126,len(verts),'VEC3',12)
         uvs = accessor(geom,5126,len(verts),'VEC2',24)
         indices = accessor(index,5125,len(ids),'SCALAR')
-        root['meshes'][0]['primitives'].append(dict(attributes=dict(
-            POSITION=pos,NORMAL=normals,TEXCOORD_0=uvs),indices=indices,material=len(root['materials'])-1))
+        attrs = dict(POSITION=pos,NORMAL=normals,TEXCOORD_0=uvs)
+        if rig:
+            rig.weights(attrs,verts,view,accessor)
+        root['meshes'][0]['primitives'].append(dict(
+            attributes=attrs,indices=indices,material=len(root['materials'])-1))
+    if rig:
+        rig.animate(root,view,accessor)
     if not textures:
         del root['textures'],root['images']
     root['buffers'] = [dict(byteLength=len(buffer))]
@@ -149,7 +158,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.webkit.launch(executable_path=pw.webkit.executable_path)
         page = browser.new_page()
-        for f in ['weather','armour','rookfall','geometry']:
+        for f in ['weather','winch','armour','rookfall','geometry']:
             page.add_script_tag(content=(SRC/(f+'.js')).read_text(encoding='utf8'))
         atlas = base64.b64encode((ROOT/'Watch/media/forge.jpg').read_bytes()).decode()
         layers = page.evaluate("""async src=>{
@@ -171,11 +180,16 @@ def main():
         layers = [[base64.b64decode(x) for x in pair] for pair in layers]
         page.evaluate("window.sceneGeometry=forgeCourt();void 0")
         models = dict(Rookfall='g.dress(0,0,1)',Portcullis='g.portcullis(0)',
-                      Standard='g.standard(0,0,0,2,1,1)')
+                      Standard='g.standard(0,0,0,2,1,1)', Capstan='g.capstan(0,0,0)')
         for i, house in enumerate(HOUSE):
             models[house+'Knight']=f'g.knight(0,0,Math.PI,{i},0,0,false,false,0,0,0,true)'
+            models[house+'Captain']=CaptainRig(house,i)
         for name,expr in models.items():
-            page.evaluate('()=>{const g=sceneGeometry;'+expr+'}')
+            rig = expr if isinstance(expr,CaptainRig) else None
+            if rig:
+                rig.sample(page)
+            else:
+                page.evaluate('()=>{const g=sceneGeometry;'+expr+'}')
             n = page.evaluate('sceneGeometry.block().byteLength')
             raw=bytearray()
             for j in range(0,n,524288):
@@ -186,7 +200,7 @@ def main():
                 }""",j)
                 raw.extend(base64.b64decode(result))
             assert n==len(raw)
-            bake(name,raw,layers)
+            bake(name,raw,layers,rig)
             page.evaluate('sceneGeometry.reset()')
         browser.close()
 

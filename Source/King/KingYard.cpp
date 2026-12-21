@@ -99,8 +99,8 @@ AKingYard::AKingYard()
         Torch->SetAttenuationRadius(850.f);
     }
     AddBlock(TEXT("Arch"),FVector(0,0,690),FVector(340,510,280));
-    AddBlock(TEXT("Crank"),Winch(),FVector(85,85,180));
-    AddBlock(TEXT("Handle"),Winch()+FVector(0,0,95),FVector(62,235,20));
+    Crank=AddBlock(TEXT("Crank"),Winch(),FVector(85,85,180));
+    Handle=AddBlock(TEXT("Handle"),Winch()+FVector(0,0,95),FVector(62,235,20));
     Portcullis=AddBlock(TEXT("Gate"),FVector(0,0,275),FVector(42,500,550));
     Portcullis->SetMobility(EComponentMobility::Movable);
     Portcullis->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -115,8 +115,13 @@ void AKingYard::OnRep_Raised(){ Portcullis->SetRelativeLocation(FVector(0,0,bRai
 void AKingYard::SetOpen(bool bValue)
 {
     if(!HasAuthority()) return;
-    bWaitingForClearance=false;
-    SetActorTickEnabled(false);
+    // Only stop the clearance polling we started. Nightwatch runs its own
+    // presentation tick on a listen server even when SetOpen is unchanged.
+    if(bWaitingForClearance)
+    {
+        bWaitingForClearance=false;
+        SetActorTickEnabled(false);
+    }
     if(bRaised==bValue) return;
     if(!bValue)
     {

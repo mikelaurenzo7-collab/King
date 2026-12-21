@@ -39,10 +39,12 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
   const u=[x,y+r,z],d=[x,y-r,z],a=[x-r,y,z],b=[x+r,y,z],f=[x,y,z+r],v=[x,y,z-r];
   for(const [i,j] of [[a,f],[f,b],[b,v],[v,a]]){tri(u,i,j,t,k);tri(d,j,i,t,k)}
  }
- return function knight(x,z,face,h,stride,pose,stun,carry,hit,t,step,quality=1){
+ return function knight(x,z,face,h,stride,pose,stun,carry,hit,t,step,quality=1,turn=null,bone=null){
   const c=cos(face),s=sin(face),moving=Math.min(1,Math.hypot(stride,pose));
-  const hop=.032*moving*Math.cos(2*step)-.035*moving-(stun?.235:0)+.003*sin(t*2.4+h);
-  const bend=(stun?.43:.058)+.108*moving;
+  const load=turn?turn.grip:0;
+  const drive=turn?turn.effort:0;
+  const hop=turn?-.032*load-.034*drive:.032*moving*Math.cos(2*step)-.035*moving-(stun?.235:0)+.003*sin(t*2.4+h);
+  const bend=turn?.058+.075*load+.106*drive:(stun?.43:.058)+.108*moving;
   const pelvis=[x,.938+hop,z];
   const yaw=face-.098*stride+hit*.32,X=[cos(yaw),0,-sin(yaw)];
   const Y=[sin(yaw)*sin(bend),cos(bend),cos(yaw)*sin(bend)],Z=cross(X,Y);
@@ -54,30 +56,37 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
   const fabric=dye[h];
   for(const side of [-1,1]){
    const cycle=side*stride,lift=Math.max(0,side*pose);
-   const stance=side*(.105+.038*(1-moving)+.063*(stun?1:0));
-   const foot=offset([x+c*stance,.099+.205*lift,z-s*stance],front,.325*cycle+.08*side*(1-moving));
+   const suffix=side>0?'.L':'.R';
+   const boot=turn?turnBoot(turn,side):null;
+   const stance=boot?boot.side:side*(.105+.038*(1-moving)+.063*(stun?1:0));
+   const foot=offset([x+c*stance,.099+(boot?boot.rise:.205*lift),z-s*stance],front,boot?boot.lead:.325*cycle+.08*side*(1-moving));
    const hip=P(.101*side,.94,0);
    const middle=mix(hip,foot,.502);
    const flex=Math.max(0,.431*.431-(Math.hypot(...sub(foot,hip))*.5)**2);
-   const knee=offset(middle,front,Math.sqrt(flex)*.92+.018);
+   const knee=turn?hingePoint(hip,foot,front,.442,.443):offset(middle,front,Math.sqrt(flex)*.92+.018);
    knee[1]+=.029*lift;
+   if(bone)bone('thigh'+suffix,hip,knee,X);
    limb(hip,knee,.115,.081,dark,11);
    limb(mix(hip,knee,.25),mix(hip,knee,.85),.111,.082,iron);
+   if(bone)bone('shin'+suffix,knee,foot,X);
    limb(foot,knee,.06,.085,iron);
    limb(mix(foot,knee,.25),mix(foot,knee,.72),.068,.088,plate);
    limb(mix(foot,knee,.67),mix(foot,knee,.73),.092,.092,hide,11);
    limb(mix(foot,knee,.13),mix(foot,knee,.185),.07,.07,hide,11);
    const poleyn=offset(knee,front,.033);
    limb(offset(poleyn,Y,-.084),offset(poleyn,Y,.075),.091,.099,plate);
-   const sole=offset(foot,front,.051);
+   const toe=boot?[sin(face+boot.yaw),0,cos(face+boot.yaw)]:front;
+   const sole=offset(foot,toe,.051);
    const pitch=-.41*lift+.11*cycle;
-   const V=offset([0,cos(pitch),0],front,-sin(pitch)),U=[c,0,-s],W=cross(U,V);
+   const V=offset([0,cos(pitch),0],toe,-sin(pitch)),U=[toe[2],0,-toe[0]],W=cross(U,V);
+   if(bone)bone('foot'+suffix,foot,offset(foot,W,.19),U);
    rings(sole,U,V,W,[[-.095,.07,.168,.026],[-.069,.074,.175,.026],[-.033,.072,.159,.016],[.052,.057,.076,-.031],[.092,.05,.06,-.046]],hide,11,12);
    for(let i=0;i<4;i++){
     const a=offset(offset(sole,W,.061+i*.03),V,.006-i*.008);
     limb(offset(a,U,-.054),offset(a,U,.054),.021,.021,iron,19,6);
    }
   }
+  if(bone)bone('body',pelvis,P(0,1.49),X);
   shape([[.692,.247,.221],[.714,.249,.223],[.921,.218,.162],[1.12,.17,.134]],dark,11);
   shape([[.732,.251,.228],[.776,.251,.224],[.93,.212,.172],[1.152,.192,.148]],mail,10);
   for(let j=0;j<4;j++){
@@ -95,6 +104,7 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
   // Mail hanging beneath the helmet and flaring over the clavicles.
   shape([[1.409,.221,.161],[1.439,.215,.167],[1.512,.152,.144],[1.591,.127,.124],[1.665,.122,.122]],mail,10,22);
   shape([[1.398,.221,.164],[1.41,.224,.167]],hide,11);
+  if(bone)bone('head',P(0,1.53),P(0,1.87),X);
   shape([[1.578,.123,.146,.012],[1.623,.128,.152,.009],[1.746,.128,.141],[1.805,.103,.119,-.018],[1.848,.056,.062,-.044],[1.879,.003,.004,-.058]],'87898b',19,26);
   shape([[1.594,.127,.152,.011],[1.621,.132,.157,.01]],hide,11,24);
   shape([[1.614,.132,.157,.011],[1.62,.133,.158,.011]],rim,4,24);
@@ -119,17 +129,39 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
    const shoulder=P(side*.239,1.414,0);
    const swing=-stride*.17*side;
    const block=shield?Math.min(1,hit*2.7):0;
-   const elbow=P(side*.31,1.183+block*.126,-.09+swing*.96+block*.239);
-   const hand=P(side*(.326-.087*block),1.014+(shield?.106:carry?.232:0)+block*.232,
+   const suffix=shield?'.L':'.R';
+   const restElbow=P(side*.31,1.183+block*.126,-.09+swing*.96+block*.239);
+   const restHand=P(side*(.326-.087*block),1.014+(shield?.106:carry?.232:0)+block*.232,
                   (shield?.184:carry?.245:.115)+swing*(carry?.29:.75)+block*.249);
+   const bar=offset(offset([x,1.24,z],X,side*.22),front,.50);
+   const hand=turn?mix(restHand,bar,load):restHand;
+   const pole=offset(offset([0,-1,0],X,.55*side),front,-.36);
+   const elbow=turn?hingePoint(shoulder,hand,pole,.307,.301):restElbow;
+   if(bone)bone('upper_arm'+suffix,shoulder,elbow,X);
    limb(shoulder,elbow,.097,.068,mail,10);
    limb(mix(shoulder,elbow,.37),elbow,.095,.069,iron);
+   if(bone)bone('forearm'+suffix,elbow,hand,X);
    limb(elbow,hand,.08,.055,plate);
    limb(mix(elbow,hand,.57),mix(elbow,hand,.66),.073,.071,hide,11);
-   const joint=P(side*.311,1.18+block*.126,-.11+swing+block*.239);
+   const joint=turn?elbow:P(side*.311,1.18+block*.126,-.11+swing+block*.239);
    limb(offset(joint,Y,-.067),offset(joint,Y,.054),.086,.09,iron);
    limb(mix(elbow,hand,.8),hand,.076,.059,hide,11);
-   limb(offset(hand,Y,-.068),offset(hand,Y,.043),.054,.064,dark,11);
+   if(bone)bone('hand'+suffix,hand,offset(hand,front,.09),X);
+   if(turn){
+    // Glove, plated knuckles and four curled fingers around the oak grip.
+    const G=(u,v,w)=>offset(offset([hand[0],hand[1]+v,hand[2]],X,u),front,w);
+    beam(G(-.059,.026,-.027),G(.059,.026,-.027),.051,hide,11,10);
+    beam(G(-.061,.057,-.019),G(.061,.057,-.019),.029,plate,19,8);
+    for(let k=0;k<4;k++){
+     const u=(k-1.5)*.028;
+     beam(G(u,.064,.002),G(u,.042,.045),.016,iron,19,7);
+     beam(G(u,.042,.045),G(u,-.013,.052),.014,plate,19,7);
+     beam(G(u,-.013,.052),G(u,-.031,.021),.013,dark,11,6);
+     button(G(u,.069,.017),.006,rim);
+    }
+    beam(G(-side*.055,.002,-.045),G(-side*.065,-.048,.006),.022,hide,11,8);
+   }else limb(offset(hand,Y,-.068),offset(hand,Y,.043),.054,.064,dark,11);
+   if(bone)bone('pauldron'+suffix,shoulder,offset(shoulder,Y,.14),X);
    for(let j=0;j<4;j++){
     const y=1.298+.046*j,r=.094+.011*j,ox=(.278-.016*j)*side;
     shape([[y,r,r*1.08,.008,ox],[y+.009,r+.003,r*1.09,.008,ox],[y+.045,r-.014,r,.004,ox],
@@ -140,6 +172,7 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
      stud(ox+side*.086,y+.021,i*(r-.027)+.008,.006);
     }
    }
+   if(turn)continue;
    if(shield){
     const ang=face+.95-.83*block,A=[cos(ang),0,-sin(ang)],B=[sin(ang),0,cos(ang)];
     const F=(u,v,gap=0)=>offset(offset(offset(hand,A,u),Y,v),B,.12-.55*u*u+gap);
@@ -164,6 +197,7 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
     button(offset(hand,front,-.128),.029,gold);
    }
   }
+  if(bone)bone('body',pelvis,P(0,1.49),X);
   // A padded neckline seals the mantle underneath the aventail.
   shape([[1.358,.243,.187],[1.394,.278,.19],[1.426,.258,.193],[1.47,.231,.171],[1.488,.184,.133]],fabric,12,24);
   for(const side of [-1,1]){
@@ -176,6 +210,7 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
     if(i%3===0)button(point(i,-.014),.007,gold);
    }
   }
+  if(bone)bone('cloak',P(0,1.47,-.14),P(0,.37,-.41),X);
   // A wool mantle held between the pauldrons. Folds travel to the loose hem.
   const nx=quality?34:18,ny=quality?23:14;
   const point=(u,v,extra=0)=>{
@@ -211,6 +246,7 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
    if(h===0){stitch(0,.461,side*.155,.212,.024);stitch(side*.064,.361,side*.203,.287,.013)}
    if(h===1){stitch(0,.4,side*.167,.31,.025);stitch(side*.025,.31,side*.132,.249,.023)}
   }
+  if(bone)bone('body',pelvis,P(0,1.49),X);
   // Scabbard, suspension belt and buckles.
   const strap=(a,y,b)=>P(a,y,b);
   for(let i=0;i<18;i++){
@@ -219,6 +255,13 @@ function makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard})
    quad(band(q,0),band(r,0),band(r,.039),band(q,.039),hide,11);
   }
   const a=P(.251,1.064,.017),b=P(.347,.478,-.304);
+  if(bone)bone('scabbard',a,b,X);
+  if(turn){
+   const hilt=offset(a,unit(sub(a,b)),.173);
+   beam(a,hilt,.022,hide,11,9);
+   beam(offset(a,X,-.104),offset(a,X,.104),.013,rim,19);
+   button(hilt,.034,gold);
+  }
   beam(a,b,.029,hide,11,8);beam(mix(a,b,.92),b,.034,rim,19);
  };
 }

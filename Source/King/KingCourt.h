@@ -36,6 +36,8 @@ public:
     static FVector Winch();
 protected:
     UStaticMeshComponent* GateAnchor() const;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Crank;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Handle;
 private:
     bool bWaitingForClearance=false;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Portcullis;

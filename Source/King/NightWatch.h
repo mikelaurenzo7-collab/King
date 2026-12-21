@@ -137,6 +137,8 @@ inline int GateUp(const int* s)
 }
 inline void Walk(int* s,int h,int dx,int dz)
 {
+    // A committed hold owns the next step. Letting go clears it in Step.
+    if(h==s[Warden] && s[Stage]==0 && s[Duty]==2 && s[Charge]>0) return;
     // Reject diagonal speed boosts. Commands are signed percentages.
     dx=Limit(dx,-100,100); dz=Limit(dz,-100,100);
     int speed=s[Carrier]==h?22:29;
@@ -186,6 +188,55 @@ inline void Bash(int* s,int h)
         s[Carrier]=h; s[Plant]=0; s[Parry]=0; s[Safety0+h]=40;
     }
 }
+// Keep every client and the host on the same side of the handle. The captain
+// takes up the slack at walking speed. One tick is reserved for the input that
+// started the hold. Releasing it immediately cancels the sale, just as before.
+inline void WorkWinch(int* s,int c,int tick)
+{
+    if(tick<=1) return;
+    if(tick<=12)
+    {
+        int dx=455-s[X0+c];
+        int dz=430-s[Z0+c];
+        int speed=29;
+        int norm=speed;
+        while(norm*norm<dx*dx+dz*dz) ++norm;
+        int vx=dx*speed/norm;
+        int vz=dz*speed/norm;
+        // Reclaim a centimetre lost to integer truncation where it fits.
+        int extra=vx+(dx>0?1:-1);
+        if(vx!=dx && extra*extra+vz*vz<=speed*speed) vx=extra;
+        else
+        {
+            extra=vz+(dz>0?1:-1);
+            if(vz!=dz && vx*vx+extra*extra<=speed*speed) vz=extra;
+        }
+        s[X0+c]+=vx;
+        s[Z0+c]+=vz;
+        return;
+    }
+    // Centimetre samples of the eased arc, 110 cm out and 50 cm behind
+    // the bar. Tests compare every point with the unrounded rig transform.
+    int x=0;
+    int z=0;
+    switch(tick)
+    {
+        case 13: x=454; z=431; break;
+        case 14: x=450; z=432; break;
+        case 15: x=444; z=435; break;
+        case 16: x=436; z=437; break;
+        case 17: x=427; z=439; break;
+        case 18: x=417; z=440; break;
+        case 19: x=408; z=441; break;
+        case 20: x=398; z=441; break;
+        case 21: x=390; z=440; break;
+        case 22: x=384; z=439; break;
+        case 23: x=380; z=438; break;
+        default: x=378; z=438; break;
+    }
+    s[X0+c]=x;
+    s[Z0+c]=z;
+}
 inline void Step(int* s,int buttons)
 {
     if(s[Stage]==2) return;
@@ -200,6 +251,7 @@ inline void Step(int* s,int buttons)
         {
             if(s[Duty]!=site) s[Charge]=0;
             s[Duty]=site;
+            if(site==2) WorkWinch(s,c,s[Charge]+1);
             if(++s[Charge]>=24)
             {
                 s[Oath]=site; s[Stage]=1; s[Clock]=0; s[Charge]=0;

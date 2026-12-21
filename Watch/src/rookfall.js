@@ -1,5 +1,5 @@
 // The two sides of Rookfall share a single working portcullis. The masonry
-// stays on the GPU, only wind, winch, bell and gate move after construction.
+// stays on the GPU, only wind, winch and gate move after construction.
 function makeRookfall({box,cone,beam,tri,quad,vertex,rand,rgb,mul,sub,unit,cross,dye,lights}){
  const PI=Math.PI,tau=2*PI,sin=Math.sin,cos=Math.cos;
  const stone='7b776f',damp='555755',cut='948975',iron='41403a',oak='6a4d35',tar='332b25',black='191816',steel='796b53',rope='bd975b',lead='47474a';
@@ -292,17 +292,99 @@ function makeRookfall({box,cone,beam,tri,quad,vertex,rand,rgb,mul,sub,unit,cross
  for(const f of sides)beam([-4.7+f*.16,2.6,3.57],[-4.7+f*.16,2.811,3.57],.039,iron,4);
  cone(-4.7,1.29,3.57,.082,.093,.41,iron,4);cone(-4.7,1.29,3.57,.146,.14,.169,steel,4);
  beam([-4.7,1.38,3.57],[-4.829,.329,3.9],.023,rope,0);
- // Capstan. Foot braces, spindle and wooden drum with iron bands.
+ // The capstan works a release cord. Leave the swept arc of the push bar
+ // clear of the pier, and keep the captain's footpath outside the oak crib.
+ const bronze='a57948',edge='d5b377',patina='62746b';
  for(const s of sides){
-  box(4.05+s*.62,.166,3.2,.241,.31,1.74,oak);
-  box(4.05,.254,3.2+s*.624,1.54,.21,.183,oak);
+  const x=4.05+s*.409;
+  box(x,.079,3.2,.224,.163,1.186,tar);
+  box(4.05,.176,3.2+s*.381,1.101,.177,.207,oak);
+  for(const f of sides){
+   const z=3.2+f*.381;
+   box(x,.18,z,.091,.19,.216,iron,4);
+   cone(x,.275,z,.036,.031,.026,steel,4,6);
+  }
  }
- cone(4.05,0,3.2,.655,.573,.47,iron,4,14);
- cone(4.05,.367,3.2,.42,.42,1.112,oak,0,18);
- for(const y of [.408,1.23,1.38])cone(4.05,y,3.2,.517,.52,.108,iron,4,16);
- for(let j=0;j<14;j++)cone(4.05,.514+.052*j,3.2,.449,.452,.045,rope,0,19);
- beam([3.629,1.104,3.2],[3.45,1.384,2.082],.032,rope,0);
- for(let j=0;j<9;j++)box(4.05+.51*sin(j*.698),1.289,3.2+.51*cos(j*.698),.061,.061,.061,steel,4);
+ cone(4.05,.007,3.2,.466,.473,.212,black,4,12);
+ cone(4.05,.208,3.2,.554,.469,.121,iron,4,16);
+ cone(4.05,.329,3.2,.469,.438,.026,bronze,4,16);
+
+ // A pair of cheek plates holds each grooved sheave on its axle. Route
+ // the release cord from the drum tangent up to the gatehouse headworks.
+ function sheave(center,U,V,axis,start,end){
+  const along=(v,d)=>center.map((p,i)=>p+d*v[i]);
+  const rim=a=>center.map((p,i)=>p+.14*(cos(a)*U[i]+sin(a)*V[i]));
+  const disk=(d,w,r,c)=>{
+   beam(along(axis,d-w),along(axis,d+w),r,c,4,16);
+   // Close the outer cheek. A tube alone would leave daylight behind the hub.
+   if(!d)return;
+   const cap=along(axis,d+Math.sign(d)*w);
+   const point=j=>cap.map((p,i)=>p+r*(cos(tau*j/16)*U[i]+sin(tau*j/16)*V[i]));
+   for(let j=0;j<16;j++)tri(cap,point(j),point(j+1),c,4);
+  };
+  disk(0,.041,.116,iron);
+  for(const sign of sides){
+   disk(sign*.054,.017,.151,bronze);
+   const hub=along(axis,sign*.086);
+   if(axis[2]===0||sign<0)beam(hub,[hub[0],hub[1],2.197],.063,iron,4,4);
+   disk(sign*.121,.022,.044,edge);
+  }
+  beam(along(axis,-.15),along(axis,.15),.029,iron,4,8);
+  for(let j=0;j<6;j++)beam(rim(start+(end-start)*j/6),rim(start+(end-start)*(j+1)/6),.024,rope,0,8);
+ }
+ const right=[1,0,0],up=[0,1,0],out=[0,0,1];
+ box(3.66,1.015,2.255,.319,.271,.129,oak);
+ beam([3.66,.875,3.2],[3.66,.875,2.79],.024,rope,0,8);
+ sheave([3.66,1.015,2.79],out,up,right,-PI/2,-PI);
+ beam([3.66,1.015,2.65],[3.66,5.22,2.65],.024,rope,0,8);
+ box(3.52,5.22,2.242,.399,.492,.19,oak);
+ sheave([3.52,5.22,2.65],right,up,out,0,PI/2);
+ beam([3.52,5.36,2.65],[2.423,5.36,2.65],.024,rope,0,8);
+ box(2.423,5.36,2.408,.421,.343,.253,tar);
+ sheave([2.423,5.36,2.51],out,right,up,0,-PI/2);
+ beam([2.283,5.36,2.51],[2.283,5.36,.223],.024,rope,0,8);
+
+ // Separate pivot at ground level for the identical animated mesh in Unreal.
+ function capstan(spin,x=4.05,z=3.2){
+  const at=(r,y,u=0)=>[x+sin(spin)*r+cos(spin)*u,y,z+cos(spin)*r-sin(spin)*u];
+  const band=(y,r,h,color,k=4,top=r)=>cone(x,y,z,r,top,h,color,k,20,spin);
+  band(.35,.395,1.017,oak,0,.374);
+  band(.354,.465,.079,iron,4,.448);
+  band(.433,.45,.022,edge,4,.416);
+  // The cord is wound below the flange, leaving room for the removable lever.
+  for(let j=0;j<9;j++){
+   band(.458+j*.049,.389,.019,rope,11,.409);
+   band(.477+j*.049,.409,.026,'9b794f',11,.389);
+  }
+  band(.901,.429,.091,iron);
+  band(.988,.433,.019,bronze);
+  band(1.297,.431,.073,patina,4,.42);
+  band(1.37,.421,.024,edge,4,.388);
+  band(1.394,.39,.032,iron,4,.289);
+  band(1.426,.268,.018,bronze,4,.238);
+  band(1.444,.224,.013,iron);
+  band(1.457,.081,.043,edge,4,.052);
+  for(let j=0;j<10;j++){
+   const a=spin+tau*j/10;
+   const radial=(r,y,u=0)=>[x+sin(a)*r+cos(a)*u,y,z+cos(a)*r-sin(a)*u];
+   box(...radial(.383,1.15),.057,.298,.047,iron,4,a);
+   for(const y of [.946,1.335])box(...radial(.429,y),.038,.036,.021,edge,4,a);
+   // Inlaid brass sun on the sloped crown.
+   tri(radial(.211,1.459),radial(.062,1.459,-.019),radial(.062,1.459,.019),bronze,4);
+  }
+  // The hands close on the two leather wraps at 88 cm and 132 cm.
+  const bar=(a,b,r,col,k)=>beam(at(a,1.24),at(b,1.24),r,col,k,10);
+  box(...at(.468,1.24),.148,.15,.272,iron,4,spin);
+  box(...at(.61,1.24),.14,.141,.048,bronze,4,spin);
+  bar(.622,1.449,.032,oak,0);
+  for(const grip of [.88,1.32]){
+   bar(grip-.109,grip+.109,.035,'553022',11);
+   for(let j=-4;j<=4;j++)bar(grip+j*.024-.003,grip+j*.024+.003,.036,'865c39',11);
+   for(const sign of sides)bar(grip+sign*.112-.01,grip+sign*.112+.01,.042,edge,4);
+  }
+  bar(1.438,1.474,.045,bronze,4);
+  cone(...at(1.47,1.199),.033,.033,.082,iron,4,8,spin);
+ }
  // Open iron baskets over split logs.
  for(const [x,y,z] of lights){
   for(let j=0;j<3;j++){
@@ -386,9 +468,8 @@ function makeRookfall({box,cone,beam,tri,quad,vertex,rand,rgb,mul,sub,unit,cross
  function dress(spin,ruler,t){
   for(const s of sides){
    for(const f of sides)textile(s*5.83,10.66,f*3.45,2.47,5.85,ruler,t+s,f);
-   box(4.05,1.48+s*.064,3.2,2.03,.088,.086,oak,0,spin+s*.785);
   }
  }
- function work(lift,spin,ruler,t){portcullis(lift);dress(spin,ruler,t)}
- return {work,standard,dress,portcullis};
+ function work(lift,spin,ruler,t){portcullis(lift);capstan(spin);dress(spin,ruler,t)}
+ return {work,standard,dress,portcullis,capstan};
 }

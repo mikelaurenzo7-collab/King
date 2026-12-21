@@ -43,10 +43,10 @@ function forgeCourt(){
  }
  const dye=['762b28','21483c','243449'];
  const lamps=[[-6.17,1.96,4.36],[5.68,1.96,4.18],[-2.88,2.04,-3.98],[2.88,2.04,-3.98],[-2.93,1.93,21.74],[2.93,1.93,21.74]];
- const {work,standard,portcullis,dress}=makeRookfall({box,cone,beam,tri,quad,vertex,rand,rgb,mul,sub,unit,cross,dye,lights:lamps});
+ const {work,standard,portcullis,dress,capstan}=makeRookfall({box,cone,beam,tri,quad,vertex,rand,rgb,mul,sub,unit,cross,dye,lights:lamps});
  const knight=makeHarness({vertex,beam,tri,quad,unit,sub,cross,mul,rgb,dye,standard});
  return {
-  lamps,work,portcullis,dress,standard,rand,tri,vertex,knight,cross,
+  lamps,work,portcullis,dress,capstan,standard,rand,tri,vertex,knight,cross,
   block:()=>data.subarray(0,cursor),count:()=>cursor/12,
   reset:()=>{cursor=0}
  };

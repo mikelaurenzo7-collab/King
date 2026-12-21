@@ -24,7 +24,7 @@ function persist(){
  try{localStorage.setItem(SAVE,JSON.stringify(a))}catch{localSave=false}
 }
 function clearControls(){
- keys.clear();joy[0]=joy[1]=0;action=tap=false;drag=null;follow=null;
+ cam.reveal=false;keys.clear();joy[0]=joy[1]=0;action=tap=false;drag=null;follow=null;
  $('stick').firstElementChild.style.transform='';
 }
 function setSound(){
@@ -113,7 +113,7 @@ function finish(){
 }
 function pick(id){
  if(observer)return;
- follow=id;
+ cam.reveal=false;follow=id;
 }
 function goal(id){
  if(id<0)return [s[X0+(-id-1)],s[Z0+(-id-1)]];
@@ -138,9 +138,11 @@ function aim(){
 function handleChange(){
  if(!playing)return;
  if(s[Stage]===2){finish();return}
+ if(previous&&previous[Stage]===0&&previous[Charge]<12&&s[Duty]===2&&s[Charge]>=12)sfx.catchBar();
+ if(previous&&previous[Stage]===1&&previous[Clock]<s[Breach]&&GateUp(s))sfx.stopGate();
  if(previous&&previous[Stage]===0&&s[Stage]===1){
   if(s[Oath]===1){sfx.bell();sfx.bell(220,.44)}
-  if(s[Oath]===2)sfx.chain();
+  if(s[Oath]===2){sfx.chain();cam.reveal=me===s[Warden]&&!observer}
   if(s[Oath]===3)sfx.bell(110);
   say(['','Alarm raised · Ram at the gate','The gate is rising','The captain has taken the standard'][s[Oath]]);
   action=tap=false;keys.delete('KeyE');keys.delete('Space');aim();
@@ -160,18 +162,28 @@ function input(){
  let side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joy[0];
  let forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy[1];
  let dx=side*Math.cos(cam.yaw)+forward*Math.sin(cam.yaw),dz=side*Math.sin(cam.yaw)-forward*Math.cos(cam.yaw);
- if(Math.abs(side)+Math.abs(forward)>.06) follow=null;
+ if(Math.abs(side)+Math.abs(forward)>.06){follow=null;cam.reveal=false}
+ if(s[Stage]===0&&me===s[Warden]&&s[Duty]===2&&s[Charge]){
+  follow=null;
+  return [0,0,pressed?1:0];
+ }
+ if(cam.reveal&&s[Clock]>=s[Breach])cam.reveal=false;
  if(follow!==null){
   let [u,v]=goal(follow),x=s[X0+me],z=s[Z0+me];
-  if(x===u&&z===v)return [0,0,pressed?1:0];
+  if(follow!==2&&x===u&&z===v)return [0,0,pressed?1:0];
   if(v*z<0||Math.abs(z)<250||Math.abs(v)<250){
    if(Math.abs(x)>185)v=z>0?250:-250;
    u=0;
   }
   let a=u-x,b=v-z,d=Math.hypot(a,b);
-  if(d>(follow<0?120:144)){
-   dx=a/d;dz=b/d;
-   const dif=Math.atan2(dx,-dz)-cam.yaw;cam.yaw+=Math.atan2(Math.sin(dif),Math.cos(dif))*.235;
+  // The HUD points at the drum. Walk to its operating side, clear of the timber.
+  if(follow===2){a=455-x;b=430-z;d=Math.hypot(a,b)}
+  const moving=d>(follow===2?24:follow<0?120:144);
+  if(moving){dx=a/d;dz=b/d}
+  // Look back at the rising gate until an enemy closes or the player steers.
+  if(moving||(follow<0&&d>1)){
+   const look=cam.reveal&&d>280?Math.atan2(-x,Math.max(1,z)):Math.atan2(a,-b);
+   const dif=look-cam.yaw;cam.yaw+=Math.atan2(Math.sin(dif),Math.cos(dif))*.235;
   }
  }
  return [Math.round(100*dx),Math.round(100*dz),pressed?1:0];
@@ -204,7 +216,7 @@ function bind(){
   if(!drag||drag[2]!==e.pointerId)return;
   const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
   cam.yaw-=dx*.006;cam.pitch=Math.max(-.42,Math.min(.87,cam.pitch-dy*.0036));
-  if(Math.abs(dx)+Math.abs(dy)>1)follow=null;
+  if(Math.abs(dx)+Math.abs(dy)>1){follow=null;cam.reveal=false}
   drag=[e.clientX,e.clientY,e.pointerId]
  };
  field.onlostpointercapture=field.onpointerup=field.onpointercancel=()=>drag=null;
@@ -276,7 +288,7 @@ function hud(project){
   const [x,z]=goal(key),[u,v,d]=project(x*.01,key<0?2.86:key===1?3.32:key===2?2.47:key===3?3.54:2.55,z*.01);
   let top=Math.min(v,innerHeight*.7);
   if(!p&&key===3)top+=innerWidth>700?48:10;
-  const off=d<.38||u<0||u>innerWidth||top<Math.min(innerHeight*.23,118)||rects.some(([a,b])=>Math.abs(a-u)<99&&Math.abs(b-top)<45);
+  const off=(s[Stage]===0&&s[Charge]>0&&h===c)||d<.38||u<0||u>innerWidth||top<Math.min(innerHeight*.23,118)||rects.some(([a,b])=>Math.abs(a-u)<99&&Math.abs(b-top)<45);
   pin.hidden=off;
   pin.classList.toggle('hot',follow===key);btn.classList.toggle('hot',follow===key);
   if(!off){
@@ -329,10 +341,14 @@ function client(){
 let cost=.034,measured=0;
 function adapt(){
  cost=.84*cost+.16*dt;
- if(++measured<12)return;
+ // A slow draw can starve network polling for longer than the host's
+ // six-tick input lease. Reduce work early without extending that lease.
+ const urgent=online&&dt>.12&&cost>.08;
+ if(++measured<(urgent?2:12))return;
  measured=0;
- if(cost>.095)cam.scale=Math.max(.52,cam.scale-.18);
- else if(cost>.051)cam.scale=Math.max(.62,cam.scale-.095);
+ const floor=online?.46:.52;
+ if(cost>.095||urgent)cam.scale=Math.max(floor,cam.scale-(urgent?.24:.18));
+ else if(cost>.051)cam.scale=Math.max(floor,cam.scale-.095);
  else if(cost<.029)cam.scale=Math.min(1,cam.scale+.065);
 }
 function frame(now){

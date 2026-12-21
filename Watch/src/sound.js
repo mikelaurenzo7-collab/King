@@ -73,7 +73,24 @@ function score(){
  }
  function hidden(value){if(ac&&enabled)(value?ac.suspend():ac.resume()).catch(()=>{})}
  return {start,toggle,hidden,on:()=>enabled,pulse,bell,
-  chain:()=>{for(let i=0;i<12;++i){tone(150+i%3*32,.069,.14,i*.106,'triangle');tone(1100+i%4*38,.015,.19,i*.106)}},
+  catchBar:()=>{
+   noiseBurst(240,3800,.84,.14);
+   tone(129,.095,.26,0,'triangle');tone(83,.046,.48,.08,'triangle',.19);
+   for(let j=0;j<5;j++)tone(185+j*19,.021,.12,.13+j*.086,'triangle',.038);
+  },
+  chain:()=>{
+   noiseBurst(39,164,.72,1.58,.11,.38);
+   for(let i=0;i<15;++i){
+    const delay=.14+1.55*Math.acos(1-2*i/14)/Math.PI;
+    tone(150+i%3*32,.062,.14,delay,'triangle');
+    tone(1100+i%4*38,.014,.19,delay);
+    noiseBurst(730,4600,.47,.141,delay);
+   }
+  },
+  stopGate:()=>{
+   noiseBurst(40,370,1.54,1.04);tone(62,.22,.81,0,'triangle');
+   tone(161,.092,.47,.03);tone(512,.032,.52,.068);
+  },
   hit:()=>{noiseBurst(360,5800,1.78,.39);tone(81,.32,.24,0,'triangle');tone(542,.082,.54);tone(903,.056,.32,.04)},
   end:()=>{bell(146.83);bell(220,.26);bell(293.66,.6)}};
 }

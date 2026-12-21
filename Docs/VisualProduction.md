@@ -4,7 +4,7 @@
 
 Make Rookfall feel like a real place photographed by a shoulder-height camera in a cold storm. An ordinary person should believe the gate is heavy, armor has weight, stone has a construction history, and every visible light has a physical source. Richness comes from coherent materials, scale, sound, and human motion—not a blanket of fog, bloom, grain or cinematic color grading.
 
-**The painting is an art-direction reference, not gameplay evidence.** Do not describe the real-time build as photorealistic while the characters remain procedural/static and the Unreal scene has not passed an editor inspection. The 0.3 GLB characters are static meshes without skeletons; the web renderer is an experimental testbed, not the shipping engine.
+The painting sets the art direction. Keep the browser game, the Blender lighting study and Unreal gameplay evidence clearly identified. The new winch rig is an authored interaction. Full locomotion, weapon changes and an Unreal editor review remain open.
 
 ## Vertical slice: one believable minute
 
@@ -39,4 +39,6 @@ Work from fresh `origin/main`; use a feature branch for each slice. Preserve aut
 
 ## What is true today
 
-0.3 contains a WebGL courtyard, rain shader, reflected firelight and static GLB exports. The browser game/host was previously tested, and Blender previously loaded all six exports. Unreal Editor, packaged Unreal builds, rigging, animation blueprint, runtime performance across physical devices, and photoreal-quality assessment remain unverified. The next highest-leverage deliverable is a **rigged, animated captain interacting with a real portcullis and capstan in Unreal**, alongside a properly authored PBR gatehouse kit. Further browser-only shader tricks will not close that gap.
+0.4 includes three skinned captain exports, two-handed winch motion, a separate rotating drum and a moving grille. The Blender scene ties the motion to the real meshes. The browser game and portable simulation tests cover releasing and committing the sale. The native C++ component reads the same public action state.
+
+The next check is an Unreal 5.7 editor build with the matching imports. Inspect the silhouette from both sides of the bar, the overlap of plates at the elbow, the change of equipment at the beginning and end of the interaction, and hand contact across network updates. Then replace the static travelling pose with a locomotion and stow sequence on the same skeleton. Verify the transition while cancelling and under latency before widening the playable area.
