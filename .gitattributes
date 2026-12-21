@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pdf binary
+*.woff binary
+*.jpg binary
+*.png binary
+*.uasset binary
+*.umap binary
